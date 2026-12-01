@@ -21,7 +21,7 @@ body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font);font-
 header{position:sticky;top:0;z-index:5;background:var(--bg);padding:12px 0 10px}
 .brand{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .logo{height:42px;width:auto;display:block}
-h1{font-family:var(--font);font-weight:700;font-size:23px;line-height:1.2;color:#b82a6c;margin:8px 0 4px;letter-spacing:-.2px;text-wrap:balance}   /* misma letra que el Inicio (Luis, 19/11) */
+h1{font-family:var(--font);font-weight:700;font-size:23px;line-height:1.2;color:var(--k-b82a6c,#b82a6c);margin:8px 0 4px;letter-spacing:-.2px;text-wrap:balance}   /* misma letra que el Inicio (Luis, 19/11) */
 .dia{display:flex;align-items:center;gap:8px;margin-top:6px}
 .dia b{flex:1;text-align:center;font-size:15px}
 .btn{border:none;border-radius:999px;background:linear-gradient(135deg,var(--accent),var(--accent2));color:var(--on-accent);
@@ -72,7 +72,7 @@ h1{font-family:var(--font);font-weight:700;font-size:23px;line-height:1.2;color:
 .perfo small{display:block;color:var(--mu);font-size:12px}
 .est{font-size:11.5px;font-weight:700;border-radius:999px;padding:2px 9px;white-space:nowrap}
 .est.Curando{background:var(--warn-bg);color:var(--warn-fg)}.est.Sana{background:var(--ok-bg);color:var(--ok)}
-.est.Retirada,.est.Histórico{background:#eee;color:#555}
+.est.Retirada,.est.Histórico{background:var(--k-eee,#eee);color:var(--k-555,#555)}
 .tl{border-left:3px solid var(--line);margin-left:6px;padding-left:14px;display:flex;flex-direction:column;gap:12px}
 .ev{background:var(--surface);border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;font-size:14px;position:relative}
 .ev::before{content:"";position:absolute;left:-23px;top:14px;width:12px;height:12px;border-radius:50%;background:var(--accent2);border:2px solid var(--bg)}

@@ -22,14 +22,14 @@ body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font);font-
   padding:14px max(16px,env(safe-area-inset-right,0px)) 40px max(16px,env(safe-area-inset-left,0px))}
 .app{max-width:560px;margin:0 auto;display:grid;gap:12px}
 .logo{height:42px;width:auto;display:block}
-h1{font-weight:700;font-size:23px;line-height:1.2;color:#b82a6c;margin:0;letter-spacing:-.2px}
+h1{font-weight:700;font-size:23px;line-height:1.2;color:var(--k-b82a6c,#b82a6c);margin:0;letter-spacing:-.2px}
 .mu{font-size:13px;color:var(--mu);margin:0}
-.err{color:var(--bad);font-size:13.5px;margin:0;background:#fff;border:1.5px solid #f3b4b8;border-radius:12px;padding:10px 12px}
+.err{color:var(--bad);font-size:13.5px;margin:0;background:var(--surface,#fff);border:1.5px solid #f3b4b8;border-radius:12px;padding:10px 12px}
 .buscar{position:sticky;top:calc(env(safe-area-inset-top,0px) + 52px);z-index:5;display:grid;gap:8px;background:var(--bg);padding:4px 0 6px}
-#q{width:100%;font:500 16px var(--font);padding:12px 14px;border:1.5px solid var(--c2);border-radius:14px;background:#fff;color:var(--fg)}
+#q{width:100%;font:500 16px var(--font);padding:12px 14px;border:1.5px solid var(--c2);border-radius:14px;background:var(--surface,#fff);color:var(--fg)}
 .filtros{display:flex;gap:6px;flex-wrap:wrap}
 .chip{border:1.5px solid var(--line);background:var(--surface);color:var(--fg);border-radius:999px;padding:6px 12px;font:500 13px var(--font);cursor:pointer}
-.chip[aria-pressed="true"]{border-color:var(--c);background:var(--c2);color:#8a3712;font-weight:700}
+.chip[aria-pressed="true"]{border-color:var(--c);background:var(--c2);color:var(--k-8a3712,#8a3712);font-weight:700}
 .lista{display:grid;gap:8px}
 .it{display:flex;gap:12px;align-items:center;background:var(--surface);border:1.5px solid var(--c2);border-radius:16px;padding:10px 12px;cursor:pointer;text-align:left;font:inherit;color:inherit;width:100%}
 .it:focus-visible,.chip:focus-visible,#q:focus-visible,.cerrar:focus-visible{outline:3px solid var(--accent2);outline-offset:2px}
@@ -39,19 +39,19 @@ h1{font-weight:700;font-size:23px;line-height:1.2;color:#b82a6c;margin:0;letter-
 .n b{display:block;font-size:15.5px;overflow-wrap:anywhere}
 .n small{display:block;font-size:12.5px;color:var(--mu)}
 .p{flex:none;text-align:right;font-variant-numeric:tabular-nums}
-.p b{display:block;font-size:19px;color:#8a3712}
+.p b{display:block;font-size:19px;color:var(--k-8a3712,#8a3712)}
 .p small{display:block;font-size:12px;color:var(--mu)}
 .grupo{font-size:12.5px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--c);margin:6px 2px 0}
 .vacio{background:var(--surface);border:1.5px dashed var(--c2);border-radius:16px;padding:18px;text-align:center;color:var(--mu)}
 .ficha{position:fixed;inset:0;z-index:70;background:rgba(59,31,46,.45);display:flex;align-items:flex-end;justify-content:center}
-.ficha .in{background:#fff;width:100%;max-width:560px;border-radius:22px 22px 0 0;padding:16px max(16px,env(safe-area-inset-right,0px)) calc(20px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));display:grid;gap:10px;max-height:88vh;overflow:auto}
+.ficha .in{background:var(--surface,#fff);width:100%;max-width:560px;border-radius:22px 22px 0 0;padding:16px max(16px,env(safe-area-inset-right,0px)) calc(20px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));display:grid;gap:10px;max-height:88vh;overflow:auto}
 .ficha .foto{width:100%;aspect-ratio:4/3;border-radius:16px;background:var(--c3);display:grid;place-items:center;overflow:hidden;color:var(--mu);font-size:13px}
 .ficha .foto img{width:100%;height:100%;object-fit:contain;display:block}
-.ficha h2{margin:0;font-size:20px;color:#8a3712}
+.ficha h2{margin:0;font-size:20px;color:var(--k-8a3712,#8a3712)}
 .dato{display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--c2);padding:8px 0;font-size:14px}
 .dato span:first-child{color:var(--mu)}
 .dato b{font-variant-numeric:tabular-nums;text-align:right}
-.cerrar{border:none;border-radius:999px;padding:12px;font:700 15px var(--font);background:var(--c2);color:#8a3712;cursor:pointer}
+.cerrar{border:none;border-radius:999px;padding:12px;font:700 15px var(--font);background:var(--c2);color:var(--k-8a3712,#8a3712);cursor:pointer}
 .giro{width:44px;height:44px;margin:0 auto 14px;border-radius:50%;border:4px solid var(--line);border-top-color:var(--accent);animation:giro .8s linear infinite}
 @keyframes giro{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.giro{animation-duration:2.4s}}

@@ -13,7 +13,7 @@
   var yo = document.currentScript, PAG = (yo && yo.getAttribute('data-pagina')) || 'inicio';
   var INICIO = PAG === 'consentimiento' || PAG === 'nota' ? '../' : './';
   // Qué módulo pide cada página ('*' = todos; 'dueno' = solo dueños)
-  var PAGINAS = { inicio: '*', ayuda: '*', consentimiento: 'consentimiento', fichas: 'fichas', nota: 'nota', panel: 'panel', clientas: 'clientas', config: 'config', perfiles: 'dueno', avisos: 'avisos', ligar: 'dueno', precios: 'precios catalogo pedidos', catalogo: 'catalogo', pedidos: 'pedidos', bazar: 'pedidos precios catalogo', citas: 'citas agendar' };
+  var PAGINAS = { inicio: '*', ayuda: '*', consentimiento: 'consentimiento', fichas: 'fichas', nota: 'nota', panel: 'panel', clientas: 'clientas', config: 'config', perfiles: 'dueno', avisos: 'avisos', ligar: 'dueno', precios: 'precios catalogo pedidos', catalogo: 'catalogo', pedidos: 'pedidos', bazar: 'pedidos precios catalogo', citas: 'citas agendar', tareas: 'tareas' };
   var HORA = 60 * 60 * 1000, LIMITE = { ipad: 6 * HORA, otro: 48 * HORA };
   var K = { clave: 'yp_pink_clave', sesion: 'yp_sesion', act: 'yp_actividad' };
   // Sin la clave del aparato, las páginas usan esta marca: el servidor deja pasar con la sesión con PIN (Pink.gs pinkCheckClave)
@@ -26,6 +26,18 @@
     set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} },
     del: function (k) { try { localStorage.removeItem(k); } catch (e) {} },
   };
+  // Tema (Luis, 30/11): Normal, Rosa suave o Ciruela (oscuro). Se elige en el Inicio y queda guardado en el aparato.
+  // Se aplica antes de pintar para que no parpadee. La nota y el consentimiento siempre van en Normal (los ve la clienta y llevan la firma).
+  var TEMAS = { normal: 'Normal', suave: 'Rosa suave', ciruela: 'Ciruela' };
+  var tema = function () { var t = ls.get('yp_tema'); if (t === 'oscuro') t = 'ciruela'; return TEMAS[t] ? t : 'normal'; };
+  var SIN_TEMA = PAG === 'nota' || PAG === 'consentimiento';
+  function ponerTema(t) {
+    var h = document.documentElement;
+    h.classList.remove('yp-suave', 'yp-ciruela', 'yp-oscuro');
+    h.setAttribute('data-yp-pag', PAG);
+    if (!SIN_TEMA && t !== 'normal') h.classList.add('yp-' + t);
+  }
+  ponerTema(tema());
   try { localStorage.removeItem('yp_perfiles'); localStorage.removeItem('yp_aparato'); } catch (e) {}   // de la primera versión
   function leerSesion() {
     try {
@@ -89,6 +101,35 @@
     'font:600 13px Montserrat,system-ui,sans-serif;color:#d6347f;background:#fff;border:1.5px solid #f8c4dc;border-radius:999px;padding:6px 13px;text-decoration:none;box-shadow:0 2px 0 #f8c4dc;margin:4px 0}',
     '.yp-casita:focus-visible{outline:3px solid #ff74af;outline-offset:2px}',
     '[data-ver].ys-oculto{display:none!important}',
+    // ── Temas: cambian los colores base de cada página (--bg, --surface, --fg…) ──
+    '.ys-temas{display:inline-flex;border:1.5px solid #f8c4dc;border-radius:999px;overflow:hidden;background:#fff}',
+    '.ys-temas button{border:none;background:none;font:700 12px Montserrat,system-ui,sans-serif;color:#7d5468;padding:5px 10px;cursor:pointer}',
+    '.ys-temas button[aria-pressed="true"]{background:#d6347f;color:#fff}',
+    '.ys-temas button:focus-visible{outline:3px solid #ff74af;outline-offset:-3px}',
+    // Rosa suave: el mismo diseño, más apagado para que no deslumbre
+    ':root.yp-suave{--bg:#ecd3dd;--surface:#f7eef2;--line:#dcb3c5;--soft:#f0dbe4;--c3:#f3e9ee;--sb:#f3e9ee;--gris:#e6dbe0}',
+    ':root.yp-suave body{background:var(--bg)}',
+    // Ciruela: oscuro hecho a mano
+    ':root.yp-ciruela{color-scheme:dark;--bg:#1d1218;--surface:#2a1b23;--fg:#f6e7ee;--mu:#c4a7b5;--line:#4a2d3c;--soft:#3a2430;--accent:#e0478c;--accent2:#ff74af;--on-accent:#ffffff;',
+    '--ok:#5fd39a;--ok-bg:#173a2a;--ok2:#173a2a;--bad:#ff7b82;--bad-bg:#3e1a1e;--bad2:#3e1a1e;--warn:#f3c15c;--warn2:#3d2e12;--warn-bg:#3d2e12;--warn-fg:#f3c15c;',
+    '--gris:#3a2b33;--gris-fg:#c9b6bf;--c3:#24171e;--sb:#24171e;--wa2:#173a2a;--team-soft:#33283b}',
+    ':root.yp-ciruela body{background:var(--bg);color:var(--fg)}',
+    ':root.yp-ciruela{--k-11573a:#a0bcb0;--k-1d4f80:#a5b9cc;--k-1d6b5c:#a5c4be;--k-1f6b47:#a5c4b5;--k-555:#bbbbbb;--k-5b3a9a:#bdb0d7;--k-5d6b62:#bec4c0;--k-6a3ba8:#c3b1dc;--k-6b4000:#c4b399;--k-7a4b00:#cab799;--k-7a5a0c:#cabd9e;--k-8a3712:#d0afa0;--k-8a5200:#d0ba99;--k-8a5a00:#d0bd99;--k-8a6414:#d0c1a1;--k-8f1d22:#d2a5a7;--k-a3245f:#daa7bf;--k-b82a6c:#e3aac4;--k-d8f2e6:#3b3639;--k-e0f4ef:#3c363a;--k-e8efe9:#3d3539;--k-ece3fb:#3e333c;--k-eee:#3e353a;--k-eee4e8:#3e3439;--k-efe4fb:#3f343c;--k-f3eaee:#3f353a;--k-f8eecd:#403535;--k-fde2e2:#413338;--k-fde4ef:#41343a;--k-ffe1ee:#41333a;--k-fff0d6:#413636;--k-fff4dd:#413638;--k-fff7e6:#413739;--k-fff7fb:#41373c;--k-fffaf0:#41373b}',
+    ':root.yp-ciruela h1{color:#ff8cc0}',
+    ':root.yp-ciruela .logo{background:#ffe1ee;border-radius:14px;padding:5px 10px}',
+    ':root.yp-ciruela[data-yp-pag=tareas]{--c:#b89af0;--c2:#3b2c58;--c3:#211a2c}',
+    ':root.yp-ciruela[data-yp-pag=citas]{--c:#7fb6ee;--c2:#233a52;--c3:#18222e}',
+    ':root.yp-ciruela[data-yp-pag=pedidos],:root.yp-ciruela[data-yp-pag=catalogo],:root.yp-ciruela[data-yp-pag=precios],:root.yp-ciruela[data-yp-pag=bazar]{--c:#ff9a66;--c2:#4a2a1c;--c3:#2a1a14}',
+    ':root.yp-ciruela[data-yp-pag=config]{--conf:#a9b8d4;--conf2:#3a3f52}',
+    '.yp-ciruela .m-cons{--c:#ff8cc0;--c2:#4f2a3d}.yp-ciruela .m-vent{--c:#ff9a66;--c2:#4a2a1c}.yp-ciruela .m-cli{--c:#c99cf5;--c2:#3c2a52}.yp-ciruela .m-ayu{--c:#5fd3bd;--c2:#173a34}',
+    '.yp-ciruela .m-conf{--c:#a9b8d4;--c2:#3a3f52}.yp-ciruela .m-av{--c:#5fd39a;--c2:#173a2a}.yp-ciruela .m-cit{--c:#7fb6ee;--c2:#233a52}.yp-ciruela .m-tar{--c:#b89af0;--c2:#3b2c58}',
+    '.yp-ciruela .op.hay b,.yp-ciruela .op.hay small{color:#1d1218}',
+    '.yp-ciruela .ys-chip,.yp-ciruela .yp-casita,.yp-ciruela .yp-fotos-bt button,.yp-ciruela .ys-aviso,.yp-ciruela .ys-card,.yp-ciruela .ys-temas{background:#2a1b23;color:#f6e7ee;border-color:#4a2d3c;box-shadow:none}',
+    '.yp-ciruela .yp-casita,.yp-ciruela .yp-fotos-bt button{color:#ff8cc0}',
+    '.yp-ciruela .ys-temas button{color:#c4a7b5}.yp-ciruela .ys-temas button[aria-pressed="true"]{background:#ff74af;color:#1d1218}',
+    '.yp-ciruela .ys-capa{background:#1d1218;color:#f6e7ee}.yp-ciruela .ys-capa h1{color:#ff8cc0}.yp-ciruela .ys-hint,.yp-ciruela .ys-capa label small{color:#c4a7b5}',
+    '.yp-ciruela .ys-capa input{background:#24171e;color:#f6e7ee;border-color:#4a2d3c}',
+    '.yp-ciruela .yp-foto{background:#24171e;border-color:#4a2d3c}',
     '.yp-wa{display:block;text-align:center;text-decoration:none;border-radius:999px;padding:11px 14px;font:700 14px Montserrat,system-ui,sans-serif;background:#1f8a5b;color:#fff;border:none}',
     '.yp-wa[aria-disabled="true"]{background:#e8efe9;color:#5d6b62;pointer-events:none}.yp-wa:focus-visible{outline:3px solid #ff74af;outline-offset:2px}',
     '.yp-fotos{display:grid;gap:8px}.yp-fotos-bt{display:flex;gap:8px;flex-wrap:wrap}',
@@ -203,7 +244,14 @@
     if (sal) sal.textContent = 'Hola, ' + (s.usuario || s.nombre);
     var box = document.getElementById('ysQuien');
     if (!box) { box = document.createElement('div'); box.id = 'ysQuien'; box.className = 'ys-quien'; if (sal && sal.parentNode) sal.parentNode.insertBefore(box, sal.nextSibling); else document.body.insertBefore(box, document.body.firstChild); }
-    box.innerHTML = '<span class="ys-chip">' + esc(s.usuario || s.nombre) + ' · ' + esc(ROL_TXT[s.rol] || s.rol) + '</span><button class="ys-link" type="button" id="ysCambiar">Cambiar de persona</button>';
+    box.innerHTML = '<span class="ys-chip">' + esc(s.usuario || s.nombre) + ' · ' + esc(ROL_TXT[s.rol] || s.rol) + '</span><span class="ys-temas" role="group" aria-label="Tema de colores">' +
+      Object.keys(TEMAS).map(function (k) { return '<button type="button" data-tema="' + k + '" aria-pressed="' + (tema() === k) + '">' + TEMAS[k] + '</button>'; }).join('') +
+      '</span><button class="ys-link" type="button" id="ysCambiar">Cambiar de persona</button>';
+    box.querySelector('.ys-temas').onclick = function (e) {
+      var b = e.target.closest('[data-tema]'); if (!b) return;
+      ls.set('yp_tema', b.getAttribute('data-tema')); ponerTema(tema());
+      [].slice.call(this.querySelectorAll('[data-tema]')).forEach(function (x) { x.setAttribute('aria-pressed', x === b); });
+    };
     document.getElementById('ysCambiar').onclick = function () {
       if (confirm('¿Seguro que quieres cerrar tu sesión y cambiar de persona?')) cerrar('');
     };
