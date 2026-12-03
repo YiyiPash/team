@@ -803,6 +803,12 @@ const ligaCont=()=>document.getElementById('liga-cont');
 function ligaAbrir(html){ligaCont().innerHTML=html;const o=document.getElementById('liga-overlay');o.style.display='block';o.scrollTop=0;}
 function ligaCerrar(){document.getElementById('liga-overlay').style.display='none';}
 let _liga=null;
+// Cuántas perforaciones cobra la nota contra cuántas zonas tiene el consentimiento (03/12, Luis: "¿fueron 2?")
+const ligaCuadra=(c,n)=>{
+  if(n.perfos===undefined)return '';
+  const z=(c.perforaciones||[]).reduce((a,x)=>a+(x.lado==='Ambos'?2:1),0),ok=n.perfos===z;   // "Ambos" lados = 2 perforaciones
+  return `<span class="cb-pill ${ok?'ok':'warn'}">${ok?'✔ ':''}La nota cobra ${n.perfos} perforaci${n.perfos===1?'ón':'ones'}${ok?'':' · el consentimiento tiene '+z+(z===1?' zona':' zonas')}</span>`;
+};
 const ligaEncabezado=c=>`<p class="lg-mu">Consentimiento de <b>${esc(c.apodo||c.nombre)}</b>${zonasTxt(c)?' · '+esc(zonasTxt(c)):''}</p>`;
 async function ligarDesdeCobrar(i){
   const c=_porCobrar[i];if(!puedeLigar(c||{}))return;
@@ -818,7 +824,7 @@ function ligaPintarNotas(){
   const tarjeta=(n,k)=>{
     const pills=(n.misma==='clienta'?'<span class="cb-pill misma">Misma clienta</span>':n.misma==='tutor'?'<span class="cb-pill misma">Pagó su tutora</span>':'')
       +(n.consents.length?`<span class="cb-pill warn">Ya tiene ${esc(n.consents.join(', '))}</span>`:'');
-    return `<button class="lg-nota${n.misma?' misma':''}" type="button" onclick="ligaConfirmar(${k})"><b>${esc(n.id)}</b> · ${esc(n.nombre||'sin nombre')}<span>${esc([n.hora,n.elaboro?'hizo '+n.elaboro:''].filter(Boolean).join(' · '))}</span>${n.items.length?`<span>${esc(n.items.join(' · '))}${n.mas?' y '+n.mas+' más':''}</span>`:''}${pills}</button>`;
+    return `<button class="lg-nota${n.misma?' misma':''}" type="button" onclick="ligaConfirmar(${k})"><b>${esc(n.id)}</b> · ${esc(n.nombre||'sin nombre')}<span>${esc([n.hora,n.elaboro?'hizo '+n.elaboro:''].filter(Boolean).join(' · '))}</span>${n.items.map(t=>`<span>${esc(t)}</span>`).join('')}${n.mas?`<span>y ${n.mas} más</span>`:''}${ligaCuadra(c,n)}${pills}</button>`;
   };
   ligaAbrir(`<h2 id="lg-tit">¿Con qué nota se cobró?</h2>${ligaEncabezado(c)}
     ${_liga.notas.length?`<p class="lg-mu">Notas del ${esc(dia)}. Arriba, las de la misma clienta:</p>${_liga.notas.map(tarjeta).join('')}`:`<p class="lg-mu">No hay notas del ${esc(dia)}.</p>`}
@@ -841,7 +847,8 @@ function ligaConfirmar(k){
   const ya=n.consents&&n.consents.length?`<div class="lg-aviso">Esta nota ya tiene ${esc(n.consents.join(', '))}. Se quedan los dos.</div>`:'';
   ligaAbrir(`<h2 id="lg-tit">¿Ligar estos dos?</h2>
     <p class="lg-mu">Consentimiento de <b>${esc(c.apodo||c.nombre)}</b> (${esc(c.id_consent)})${zonasTxt(c)?' · '+esc(zonasTxt(c)):''}</p>
-    <p class="lg-mu">con la nota <b>${esc(n.id)}</b>${n.nombre?' de '+esc(n.nombre):''}</p>${aviso}${ya}
+    <p class="lg-mu">con la nota <b>${esc(n.id)}</b>${n.nombre?' de '+esc(n.nombre):''}${n.hora?' · '+esc(n.hora):''}</p>
+    ${n.items.length?`<div class="lg-nota" style="cursor:default">${n.items.map(t=>`<span>${esc(t)}</span>`).join('')}${n.mas?`<span>y ${n.mas} más</span>`:''}${ligaCuadra(c,n)}</div>`:''}${aviso}${ya}
     <p class="lg-mu">Su expediente queda con este número de nota y el consentimiento sale de Por cobrar.</p>
     <p class="lg-err" id="lg-err" hidden></p>
     <div class="lg-fila"><button class="lg-btn sec" type="button" onclick="ligaPintarNotas()">Volver</button><button class="lg-btn" id="lg-ok" type="button" style="flex:1" onclick="ligaGuardar()">Sí, ligar</button></div>`);
