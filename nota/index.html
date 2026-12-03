@@ -193,6 +193,24 @@
 .cb-pill.ok{background:#ecfdf5;color:#047857;}.cb-pill.warn{background:#fef3c7;color:#92400e;}
 .cobrar-acc{display:flex;gap:8px;margin-top:-4px;}
 .cobrar-acc button{flex:1;padding:8px;border-radius:10px;border:1.5px solid var(--pb);background:#fff;color:var(--mu);font-family:'Poppins',sans-serif;font-size:12px;cursor:pointer;}
+.cobrar-acc button.liga{color:var(--p);border-color:#f9a8d4;font-weight:600;}
+/* Ligar con su nota / "¿Es de este consentimiento?" (02/12/2026) */
+#liga-overlay{display:none;position:fixed;inset:0;background:rgba(31,41,55,.45);z-index:600;padding:16px;overflow-y:auto;}
+.lg-wrap{width:100%;max-width:520px;margin:20px auto;background:#fff;border-radius:16px;padding:16px;display:grid;gap:10px;font-family:'Poppins',sans-serif;color:var(--tx);box-shadow:0 10px 30px rgba(0,0,0,.18);}
+.lg-wrap h2{margin:0;font-size:17px;color:var(--p);}
+.lg-mu{font-size:13px;color:var(--mu);margin:0;}
+.lg-nota{display:block;width:100%;text-align:left;background:#fff;border:1.5px solid var(--pb);border-radius:12px;padding:10px 12px;font-family:'Poppins',sans-serif;color:var(--tx);cursor:pointer;}
+.lg-nota.misma{border-color:#f9a8d4;background:#fff7fb;}
+.lg-nota b{font-size:14.5px;}.lg-nota span{display:block;font-size:12.5px;color:var(--mu);margin-top:2px;}
+.lg-nota span.cb-pill{display:inline-block;margin:5px 6px 0 0;font-size:11px;font-weight:700;border-radius:999px;padding:2px 9px;}
+.cb-pill.misma{background:#fce7f3;color:#9d174d;}
+.lg-fila{display:flex;gap:8px;}
+.lg-fila input{flex:1;min-width:0;border:1.5px solid var(--pb);border-radius:10px;padding:9px 10px;font-family:'Poppins',sans-serif;font-size:14px;}
+.lg-btn{border:none;border-radius:999px;background:var(--p);color:#fff;font-family:'Poppins',sans-serif;font-weight:600;font-size:14.5px;padding:11px 16px;cursor:pointer;}
+.lg-btn.sec{background:#fff;color:var(--mu);border:1.5px solid var(--pb);}
+.lg-btn:disabled{opacity:.6;}
+.lg-aviso{background:#fef3c7;color:#92400e;border-radius:12px;padding:9px 12px;font-size:13px;}
+.lg-err{color:#c0262d;font-size:13px;margin:0;}
 .zona-row{display:flex;align-items:center;gap:8px;margin-top:8px;}
 .zona-row .zona-lbl{font-size:10px;font-weight:600;color:var(--p);text-transform:uppercase;letter-spacing:.8px;flex:none;}
 .zona-row select,.zona-row input{flex:1;min-width:0;border:1.5px solid var(--pb);border-radius:8px;padding:6px 8px;font-family:'Poppins',sans-serif;font-size:12px;color:var(--tx);background:#fff;}
@@ -407,6 +425,7 @@
       <div id="cobrar-lista" class="cobrar-wrap"></div>
     </div>
   </div>
+  <div id="liga-overlay" role="dialog" aria-modal="true" aria-labelledby="lg-tit"><div class="lg-wrap" id="liga-cont"></div></div>
   <div id="visita-overlay" role="dialog" aria-modal="true" aria-labelledby="vn-tit">
     <div class="vn-wrap">
       <div class="vn-top"><h2 id="vn-tit">🩺 Anotar en el expediente</h2><button class="btn-preset" type="button" style="margin:0;font-size:12px;" onclick="cerrarVisitaNota()">Cerrar</button></div>
@@ -713,12 +732,12 @@ async function aplicarConsentimiento(h){
 }
 // ── POR COBRAR ──────────────────────────────────────────────────────
 // Consentimientos recientes sin nota, hechos en cualquier celular. Se llena la nota igual que con el botón del consentimiento.
-let _porCobrar=[],_porCobrarDias=7;
+let _porCobrar=[],_porCobrarDias=7,_porCobrarCuando=0;
 async function cargarPorCobrar(){
   if(!pinkClave())return null;
   try{
     const d=await pinkApi('consent_por_cobrar');
-    _porCobrar=d.consentimientos||[];_porCobrarDias=d.dias||7;
+    _porCobrar=d.consentimientos||[];_porCobrarDias=d.dias||7;_porCobrarCuando=Date.now();
     pintarCobrar();
     return _porCobrar;
   }catch(e){return null;}
@@ -747,7 +766,7 @@ async function abrirPorCobrar(){
     const pills=(c.estado_firma==='Por firmar'?'<span class="cb-pill warn">🖊️ Sin firmar</span>':'')
       +(c.prenota?`<span class="cb-pill ok">✔ Prenota de ${esc(c.prenota.hizo||'—')}${c.prenota.hora?' · '+esc(c.prenota.hora):''}${c.prenota.total?' · $'+fmtN(c.prenota.total):''}</span>`:'');
     return `<button class="cobrar-item" type="button" onclick="elegirPorCobrar(${i})"><b>${esc(c.apodo||c.nombre)}</b>${zonas?`<span>${esc(zonas)}</span>`:''}<span>${esc([cuando,c.lugar,c.atendio?'atendió '+c.atendio:''].filter(Boolean).join(' · '))}</span>${pills}</button>`
-      +(c.prenota?`<div class="cobrar-acc"><button type="button" onclick="descartarPrenota(${i})">Descartar prenota</button></div>`:'');
+      +((c.prenota||puedeLigar(c))?`<div class="cobrar-acc">${puedeLigar(c)?`<button type="button" class="liga" onclick="ligarDesdeCobrar(${i})">✔ Ya se cobró: ligar con su nota</button>`:''}${c.prenota?`<button type="button" onclick="descartarPrenota(${i})">Descartar prenota</button>`:''}</div>`:'');
   }).join('');
 }
 // Las notas sin registrar se guardan en esta pestaña (avance): se puede ir al Inicio y regresar sin perderlas
@@ -776,6 +795,91 @@ let _tAvance=null;
 ['input','change','click'].forEach(ev=>document.addEventListener(ev,()=>{clearTimeout(_tAvance);_tAvance=setTimeout(guardarAvanceNota,500);}));
 window.addEventListener('pagehide',guardarAvanceNota);
 function cerrarPorCobrar(){document.getElementById('cobrar-overlay').style.display='none';}
+// ── LIGAR CON SU NOTA (Luis, 02/12/2026) ─────────────────────────────
+// Si se cobró desde "Nueva nota" y no desde Por cobrar, el consentimiento se queda aquí. Con esto se liga a la nota ya hecha.
+const puedeLigar=c=>!!(c.id_consent&&c.estado_firma!=='Por firmar');
+const zonasTxt=c=>(c.perforaciones||[]).map(x=>x.zona+(x.lado&&x.lado!=='Centro'?' '+x.lado.toLowerCase():'')).join(' · ');
+const ligaCont=()=>document.getElementById('liga-cont');
+function ligaAbrir(html){ligaCont().innerHTML=html;const o=document.getElementById('liga-overlay');o.style.display='block';o.scrollTop=0;}
+function ligaCerrar(){document.getElementById('liga-overlay').style.display='none';}
+let _liga=null;
+const ligaEncabezado=c=>`<p class="lg-mu">Consentimiento de <b>${esc(c.apodo||c.nombre)}</b>${zonasTxt(c)?' · '+esc(zonasTxt(c)):''}</p>`;
+async function ligarDesdeCobrar(i){
+  const c=_porCobrar[i];if(!puedeLigar(c||{}))return;
+  _liga={c:c,notas:[]};
+  ligaAbrir(`<h2 id="lg-tit">¿Con qué nota se cobró?</h2>${ligaEncabezado(c)}<p class="lg-mu">Buscando las notas de ese día…</p>`);
+  try{
+    const r=await pinkApi('consent_ligar_opciones',{id_consent:c.id_consent});
+    _liga.notas=r.notas||[];ligaPintarNotas();
+  }catch(e){ligaAbrir(`<h2 id="lg-tit">¿Con qué nota se cobró?</h2><p class="lg-err">${esc(e.message)}</p><button class="lg-btn sec" type="button" onclick="ligaCerrar()">Cerrar</button>`);}
+}
+function ligaPintarNotas(){
+  const c=_liga.c,dia=c.fecha.split('-').reverse().join('/');
+  const tarjeta=(n,k)=>{
+    const pills=(n.misma==='clienta'?'<span class="cb-pill misma">Misma clienta</span>':n.misma==='tutor'?'<span class="cb-pill misma">Pagó su tutora</span>':'')
+      +(n.consents.length?`<span class="cb-pill warn">Ya tiene ${esc(n.consents.join(', '))}</span>`:'');
+    return `<button class="lg-nota${n.misma?' misma':''}" type="button" onclick="ligaConfirmar(${k})"><b>${esc(n.id)}</b> · ${esc(n.nombre||'sin nombre')}<span>${esc([n.hora,n.elaboro?'hizo '+n.elaboro:''].filter(Boolean).join(' · '))}</span>${n.items.length?`<span>${esc(n.items.join(' · '))}${n.mas?' y '+n.mas+' más':''}</span>`:''}${pills}</button>`;
+  };
+  ligaAbrir(`<h2 id="lg-tit">¿Con qué nota se cobró?</h2>${ligaEncabezado(c)}
+    ${_liga.notas.length?`<p class="lg-mu">Notas del ${esc(dia)}. Arriba, las de la misma clienta:</p>${_liga.notas.map(tarjeta).join('')}`:`<p class="lg-mu">No hay notas del ${esc(dia)}.</p>`}
+    <p class="lg-mu" style="margin-top:4px">¿No sale? Escribe el número de la nota:</p>
+    <div class="lg-fila"><input id="lg-num" inputmode="numeric" placeholder="Ej. 203 o D-0203" autocomplete="off"><button class="lg-btn" type="button" onclick="ligaConfirmar(-1)">Usar</button></div>
+    <button class="lg-btn sec" type="button" onclick="ligaCerrar()">Cancelar</button>`);
+}
+function ligaConfirmar(k){
+  const c=_liga.c;let n;
+  if(k<0){
+    const v=(document.getElementById('lg-num').value||'').trim().toUpperCase().replace(/\s+/g,''),m=v.match(/^(?:D-?)?(\d{1,6})$/);
+    if(!m)return toast('⚠️ Escribe el número de la nota, por ejemplo 203');
+    const id='D-'+String(Number(m[1])).padStart(4,'0');
+    n=_liga.notas.find(x=>x.id===id)||{id:id,nombre:'',misma:'?',consents:[],items:[]};
+  }else n=_liga.notas[k];
+  if(!n)return;
+  _liga.nota=n;
+  const aviso=n.misma==='?'?'<div class="lg-aviso">Esa nota no es del mismo día del consentimiento. Revisa que sea la correcta.</div>'
+    :!n.misma?`<div class="lg-aviso">Ojo: la nota no tiene el ID de ${esc(c.apodo||c.nombre)}. Lígala solo si de verdad se cobró ahí.</div>`:'';
+  const ya=n.consents&&n.consents.length?`<div class="lg-aviso">Esta nota ya tiene ${esc(n.consents.join(', '))}. Se quedan los dos.</div>`:'';
+  ligaAbrir(`<h2 id="lg-tit">¿Ligar estos dos?</h2>
+    <p class="lg-mu">Consentimiento de <b>${esc(c.apodo||c.nombre)}</b> (${esc(c.id_consent)})${zonasTxt(c)?' · '+esc(zonasTxt(c)):''}</p>
+    <p class="lg-mu">con la nota <b>${esc(n.id)}</b>${n.nombre?' de '+esc(n.nombre):''}</p>${aviso}${ya}
+    <p class="lg-mu">Su expediente queda con este número de nota y el consentimiento sale de Por cobrar.</p>
+    <p class="lg-err" id="lg-err" hidden></p>
+    <div class="lg-fila"><button class="lg-btn sec" type="button" onclick="ligaPintarNotas()">Volver</button><button class="lg-btn" id="lg-ok" type="button" style="flex:1" onclick="ligaGuardar()">Sí, ligar</button></div>`);
+}
+async function ligaGuardar(){
+  const b=document.getElementById('lg-ok'),err=document.getElementById('lg-err'),c=_liga.c,n=_liga.nota;
+  b.disabled=true;b.textContent='Ligando…';err.hidden=true;
+  try{
+    const r=await pinkApi('consent_ligar_cons',{id_consent:c.id_consent,nota:n.id,desde:'cobrar'});
+    ligaCerrar();
+    toast(r.ya?`Ya estaba ligado con ${r.nota}`:`✅ Listo: ${r.nota} quedó ligada al consentimiento de ${c.apodo||c.nombre}`);
+    abrirPorCobrar();
+  }catch(e){err.textContent='❌ '+e.message;err.hidden=false;b.disabled=false;b.textContent='Sí, ligar';}
+}
+// Al registrar una "Nueva nota" con servicio: si la clienta tiene un consentimiento de ese día sin nota, se pregunta antes.
+// Si dice que sí, la nota se registra como si viniera de Por cobrar (el servidor escribe el número en su expediente).
+async function avisoConsentimiento(payload,tab){
+  const ids=[payload.id_paga,...payload.items.map(i=>i.id_receptora)].filter(Boolean);
+  if(!ids.length)return;
+  if(Date.now()-_porCobrarCuando>15000){notaCargando('Revisando Por cobrar…');try{await cargarPorCobrar();}finally{notaListo();}}
+  const vistos=tab.sin_liga||[];
+  const cand=_porCobrar.filter(c=>puedeLigar(c)&&c.fecha===payload.fecha&&ids.includes(c.id_clienta)&&!vistos.includes(c.id_consent)
+    &&!tabs.some(t=>t!==tab&&!t.registrada&&t.consent&&t.consent.id===c.id_consent));
+  if(!cand.length)return;
+  const elegido=await new Promise(listo=>{
+    window._ligaAviso=k=>{ligaCerrar();listo(k);};
+    ligaAbrir(`<h2 id="lg-tit">¿Es de este consentimiento?</h2>
+      ${cand.map((c,k)=>`<p class="lg-mu"><b>${esc(c.apodo||c.nombre)}</b> tiene un consentimiento de hoy sin cobrar${zonasTxt(c)?' ('+esc(zonasTxt(c))+')':''}${c.hora?' · '+esc(c.hora):''}.</p>
+        <button class="lg-btn" type="button" onclick="_ligaAviso(${k})">Sí, ${cand.length>1?'es de '+esc(c.apodo||c.nombre)+' · '+esc(c.id_consent):'ligarla'}</button>`).join('')}
+      <button class="lg-btn sec" type="button" onclick="_ligaAviso(-1)">No, es otra cosa</button>`);
+  });
+  if(elegido<0){tab.sin_liga=vistos.concat(cand.map(c=>c.id_consent));return;}
+  const c=cand[elegido];
+  tab.consent={id:c.id_consent,perforaciones:c.perforaciones||[],tatuaje:c.servicio==='Tatuaje'};
+  payload.id_consent=c.id_consent;payload.liga_aviso=true;
+  const com=String(payload.comentarios||'').trim();
+  if(!/CON-\d/.test(com))payload.comentarios=(com&&com!=='-'?com+' · ':'')+'Consentimiento '+c.id_consent;
+}
 async function elegirPorCobrar(i){
   const c=_porCobrar[i];if(!c)return;
   cerrarPorCobrar();saveCurrentForm();
@@ -1287,6 +1391,7 @@ if(!tab.publico&&!tab.manual_mismo&&!tab.emails_manual.length) return toast('⚠
   };
   if(tab.consent)payload.id_consent=tab.consent.id;   // el servidor escribe el número de nota en su expediente
   if(tab.prenota)payload.id_prenota=tab.prenota;      // al registrarse, la prenota queda cobrada
+  if(!tab.consent&&!tab.prenota&&tab.items.some(esServicio))await avisoConsentimiento(payload,tab);   // 02/12: "¿Es de este consentimiento?"
   if(payload.id_consent||payload.id_prenota||payload.id_paga||payload.items.some(i=>i.id_receptora))payload.clave=localStorage.getItem('yp_pink_clave')||'';
   mostrarPreview(payload,tab,avisoSinId);
 }

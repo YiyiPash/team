@@ -36,6 +36,7 @@ label{display:grid;gap:4px;font-size:13px;font-weight:600}
 .nota b{display:block}
 .nota small,.mu{font-size:13px;color:var(--mu)}
 .der{text-align:right;flex:none;font-variant-numeric:tabular-nums}
+.pill.rosa{background:var(--k-ffe1ee,#ffe1ee);color:var(--k-a3245f,#a3245f)}.pill.ambar{background:var(--k-fff7e6,#fff7e6);color:var(--k-7a4b00,#7a4b00)}
 .pill{display:inline-block;font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:99px;background:var(--bad-bg);color:var(--bad)}
 .fila{display:flex;justify-content:space-between;gap:10px;font-size:14px}
 .fila span:last-child{font-variant-numeric:tabular-nums;flex:none}
@@ -104,6 +105,13 @@ select{width:100%;font:inherit;padding:10px 12px;border:1.5px solid var(--line);
         <button class="btn sec" type="button" id="bCancelarAsig">Cancelar</button>
       </div>
       <p class="err" id="eAsignar" hidden></p>
+    </section>
+    <section class="card" id="cConsent">
+      <h2>Consentimiento</h2>
+      <p class="mu" style="margin:0">¿Esta nota es de un consentimiento que se quedó en Por cobrar? Lígalos aquí.</p>
+      <button class="btn sec" type="button" id="bLigarCons">🔗 Ligar con consentimiento</button>
+      <div id="vLigarCons" class="lista" hidden></div>
+      <p class="err" id="eLiga" hidden></p>
     </section>
     <form class="card" id="fCorregir">
       <h2>Corregir</h2>
@@ -181,6 +189,7 @@ function pintar(n,msg){
     +n.pagos.map(p=>'<div class="fila"><span>'+esc(p.tipo)+'</span><span>'+esc(dinero(p.monto))+'</span></div>').join('')
     +(n.comentarios&&n.comentarios!=='-'?'<p class="mu" style="margin:0">'+esc(n.comentarios)+'</p>':'');
   pintarClienta(n);
+  $('cConsent').hidden=anulada||!/^D-/.test(n.id);$('vLigarCons').hidden=true;$('vLigarCons').innerHTML='';$('bLigarCons').hidden=false;error('eLiga','');
   $('fCorregir').hidden=anulada;$('fAnular').hidden=anulada||!/^D-/.test(n.id);
   $('nombre').value=n.nombre;$('correos').value=n.emails_nota;$('manual').value=n.emails_manual;
   llenarCorregir(n);
@@ -189,7 +198,7 @@ function pintar(n,msg){
   AV=window.YP&&YP.avance?YP.avance($('fCorregir'),n.id):null;   // avance guardado de la corrección
   if(!msg&&AV&&AV.restaurar()){$('aviso').textContent='Seguiste donde te quedaste: todavía no está guardado.';$('aviso').hidden=false;}
   $('historial').hidden=!n.cambios.length;
-  $('historial').innerHTML='<h2>Cambios</h2>'+n.cambios.map(c=>'<div class="ev"><b>'+esc(c.accion)+'</b>'+(c.campo&&c.campo!=='ID_Clienta'?' '+esc(CAMPO[c.campo]||c.campo):'')+' · '+esc(c.por)+' · '+esc(c.fecha)+(c.despues?'<br>'+esc(c.despues):'')+(c.motivo?'<br>'+esc(c.motivo):'')+'</div>').join('');
+  $('historial').innerHTML='<h2>Cambios</h2>'+n.cambios.map(c=>'<div class="ev"><b>'+esc(c.accion)+'</b>'+(c.campo&&c.campo!=='ID_Clienta'&&c.campo!=='ID_Consent'?' '+esc(CAMPO[c.campo]||c.campo):'')+' · '+esc(c.por)+' · '+esc(c.fecha)+(c.despues?'<br>'+esc(c.despues):'')+(c.motivo?'<br>'+esc(c.motivo):'')+'</div>').join('');
   scrollTo(0,0);
 }
 let AV=null;
@@ -273,6 +282,46 @@ $('clientas').onclick=async e=>{
         :(/no tiene cuenta Pink/.test(r.aviso||'')?'Todavía no está en el Pink Club: cuando se registre, esta nota le saldrá para vincular.':r.aviso?'Pink Club: '+r.aviso+'.':''));
     pintar(r.nota,msg);
   }catch(x){$('estCli').textContent='';error('eAsignar',x.message);$('clientas').querySelectorAll('button').forEach(x=>x.disabled=false);}
+};
+// 🔗 Ligar con consentimiento (Luis, 02/12/2026): para cuando se cobró desde "Nueva nota" y el consentimiento se quedó en Por cobrar.
+// Salen los consentimientos de Por cobrar, primero los de la misma clienta. Queda en "Cambios" (Bitacora_Notas).
+let consOps=[];
+$('bLigarCons').onclick=async()=>{
+  error('eLiga','');$('bLigarCons').hidden=true;$('vLigarCons').hidden=false;
+  $('vLigarCons').innerHTML='<p class="mu" style="margin:0">Buscando consentimientos en Por cobrar…</p>';
+  try{
+    const r=await api('consent_ligar_opciones',{nota:actual.id});
+    consOps=r.consentimientos||[];
+    pintarConsOps();
+  }catch(x){$('vLigarCons').hidden=true;$('bLigarCons').hidden=false;error('eLiga',x.message);}
+};
+function pintarConsOps(){
+  $('vLigarCons').innerHTML=(consOps.length?'<p class="mu" style="margin:0">Toca el consentimiento de esta nota:</p>'+consOps.map((c,k)=>{
+      const pills=(c.misma==='clienta'?'<span class="pill rosa">Misma clienta</span> ':c.misma==='tutor'?'<span class="pill rosa">Pagó su tutora</span> ':'')
+        +(c.mismo_dia?'':'<span class="pill ambar">Otro día</span> ')+(c.estado_firma==='Por firmar'?'<span class="pill ambar">Sin firmar</span>':'');
+      return '<button class="nota" type="button" data-k="'+k+'"'+(c.estado_firma==='Por firmar'?' disabled':'')+'><span><b>'+esc(c.apodo||c.nombre)+' · '+esc(c.id_consent)+'</b><small>'
+        +esc([c.zonas,fechaTxt(c.fecha)+(c.hora?' '+c.hora:''),c.lugar].filter(Boolean).join(' · '))+'</small>'+(pills?'<small>'+pills+'</small>':'')+'</span></button>';
+    }).join(''):'<p class="mu" style="margin:0">No hay consentimientos en Por cobrar.</p>')
+    +'<button class="btn sec" type="button" id="bCancelarLiga">Cancelar</button>';
+  $('bCancelarLiga').onclick=()=>{$('vLigarCons').hidden=true;$('bLigarCons').hidden=false;error('eLiga','');};
+}
+$('vLigarCons').onclick=e=>{
+  const b=e.target.closest('[data-k]');if(!b||b.disabled)return;
+  const c=consOps[Number(b.dataset.k)];if(!c)return;
+  error('eLiga','');
+  const ojo=!c.misma?'<p class="aviso-f">Ojo: esta nota no tiene el ID de '+esc(c.apodo||c.nombre)+'. Lígala solo si de verdad se cobró aquí.</p>':'';
+  $('vLigarCons').innerHTML='<p style="margin:0">¿Ligar el consentimiento de <b>'+esc(c.apodo||c.nombre)+'</b> ('+esc(c.id_consent)+(c.zonas?' · '+esc(c.zonas):'')+') con la nota <b>'+esc(actual.id)+'</b>?</p>'+ojo
+    +'<p class="mu" style="margin:0">Su expediente queda con este número de nota y el consentimiento sale de Por cobrar.</p>'
+    +'<button class="btn" type="button" id="bSiLiga">Sí, ligar</button><button class="btn sec" type="button" id="bVolverLiga">Volver</button>';
+  $('bVolverLiga').onclick=pintarConsOps;
+  $('bSiLiga').onclick=async()=>{
+    $('bSiLiga').disabled=true;$('bSiLiga').textContent='Ligando…';
+    try{
+      const r=await api('consent_ligar_cons',{id_consent:c.id_consent,nota:actual.id,desde:'panel',por:typeof quien==='function'?quien():''});
+      const n=await api('consent_nota_detalle',{id:actual.id});
+      pintar(n,r.ya?'Ya estaba ligada con '+c.id_consent+'.':'Listo: la nota quedó ligada al consentimiento de '+(c.apodo||c.nombre)+' ('+c.id_consent+'). Ya salió de Por cobrar.');
+    }catch(x){$('bSiLiga').disabled=false;$('bSiLiga').textContent='Sí, ligar';error('eLiga',x.message);}
+  };
 };
 function aLista(){$('vNota').hidden=true;$('vLista').hidden=false;$('aLista').hidden=true;actual=null;buscar();}
 // Total del día (22/11, Luis): solo dueños y después de escribir otra vez su PIN. No se guarda: al salir se oculta.

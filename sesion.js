@@ -26,10 +26,11 @@
     set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} },
     del: function (k) { try { localStorage.removeItem(k); } catch (e) {} },
   };
-  // Tema (Luis, 30/11): Normal, Rosa suave o Ciruela (oscuro). Se elige en el Inicio y queda guardado en el aparato.
-  // Se aplica antes de pintar para que no parpadee. La nota y el consentimiento siempre van en Normal (los ve la clienta y llevan la firma).
-  var TEMAS = { normal: 'Normal', suave: 'Rosa suave', ciruela: 'Ciruela' };
-  var tema = function () { var t = ls.get('yp_tema'); if (t === 'oscuro') t = 'ciruela'; return TEMAS[t] ? t : 'normal'; };
+  // Tema: Claro u Oscuro (Luis, 02/12; antes Normal / Rosa suave / Ciruela del 30/11). Un solo botón con sol y luna en el Inicio;
+  // queda guardado en el aparato (yp_tema). Los valores viejos siguen valiendo: normal = Claro, ciruela u oscuro = Oscuro,
+  // y "suave" (Rosa suave, que se quitó) pasa a Claro. Se aplica antes de pintar para que no parpadee.
+  // La nota y el consentimiento siempre van en Claro (los ve la clienta y llevan la firma).
+  var tema = function () { var t = ls.get('yp_tema'); return t === 'ciruela' || t === 'oscuro' ? 'ciruela' : 'normal'; };
   var SIN_TEMA = PAG === 'nota' || PAG === 'consentimiento';
   function ponerTema(t) {
     var h = document.documentElement;
@@ -102,13 +103,9 @@
     '.yp-casita:focus-visible{outline:3px solid #ff74af;outline-offset:2px}',
     '[data-ver].ys-oculto{display:none!important}',
     // ── Temas: cambian los colores base de cada página (--bg, --surface, --fg…) ──
-    '.ys-temas{display:inline-flex;border:1.5px solid #f8c4dc;border-radius:999px;overflow:hidden;background:#fff}',
-    '.ys-temas button{border:none;background:none;font:700 12px Montserrat,system-ui,sans-serif;color:#7d5468;padding:5px 10px;cursor:pointer}',
-    '.ys-temas button[aria-pressed="true"]{background:#d6347f;color:#fff}',
-    '.ys-temas button:focus-visible{outline:3px solid #ff74af;outline-offset:-3px}',
-    // Rosa suave: el mismo diseño, más apagado para que no deslumbre
-    ':root.yp-suave{--bg:#ecd3dd;--surface:#f7eef2;--line:#dcb3c5;--soft:#f0dbe4;--c3:#f3e9ee;--sb:#f3e9ee;--gris:#e6dbe0}',
-    ':root.yp-suave body{background:var(--bg)}',
+    '.ys-tema{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;padding:0;border:1.5px solid #f8c4dc;border-radius:999px;background:#fff;color:#b82a6c;cursor:pointer}',
+    '.ys-tema svg{width:18px;height:18px;display:block}',
+    '.ys-tema:focus-visible{outline:3px solid #ff74af;outline-offset:2px}',
     // Ciruela: oscuro hecho a mano
     ':root.yp-ciruela{color-scheme:dark;--bg:#1d1218;--surface:#2a1b23;--fg:#f6e7ee;--mu:#c4a7b5;--line:#4a2d3c;--soft:#3a2430;--accent:#e0478c;--accent2:#ff74af;--on-accent:#ffffff;',
     '--ok:#5fd39a;--ok-bg:#173a2a;--ok2:#173a2a;--bad:#ff7b82;--bad-bg:#3e1a1e;--bad2:#3e1a1e;--warn:#f3c15c;--warn2:#3d2e12;--warn-bg:#3d2e12;--warn-fg:#f3c15c;',
@@ -124,9 +121,9 @@
     '.yp-ciruela .m-cons{--c:#ff8cc0;--c2:#4f2a3d}.yp-ciruela .m-vent{--c:#ff9a66;--c2:#4a2a1c}.yp-ciruela .m-cli{--c:#c99cf5;--c2:#3c2a52}.yp-ciruela .m-ayu{--c:#5fd3bd;--c2:#173a34}',
     '.yp-ciruela .m-conf{--c:#a9b8d4;--c2:#3a3f52}.yp-ciruela .m-av{--c:#5fd39a;--c2:#173a2a}.yp-ciruela .m-cit{--c:#7fb6ee;--c2:#233a52}.yp-ciruela .m-tar{--c:#b89af0;--c2:#3b2c58}',
     '.yp-ciruela .op.hay b,.yp-ciruela .op.hay small{color:#1d1218}',
-    '.yp-ciruela .ys-chip,.yp-ciruela .yp-casita,.yp-ciruela .yp-fotos-bt button,.yp-ciruela .ys-aviso,.yp-ciruela .ys-card,.yp-ciruela .ys-temas{background:#2a1b23;color:#f6e7ee;border-color:#4a2d3c;box-shadow:none}',
+    '.yp-ciruela .ys-chip,.yp-ciruela .yp-casita,.yp-ciruela .yp-fotos-bt button,.yp-ciruela .ys-aviso,.yp-ciruela .ys-card,.yp-ciruela .ys-tema{background:#2a1b23;color:#f6e7ee;border-color:#4a2d3c;box-shadow:none}',
     '.yp-ciruela .yp-casita,.yp-ciruela .yp-fotos-bt button{color:#ff8cc0}',
-    '.yp-ciruela .ys-temas button{color:#c4a7b5}.yp-ciruela .ys-temas button[aria-pressed="true"]{background:#ff74af;color:#1d1218}',
+    '.yp-ciruela .ys-tema{color:#ffd27a}',
     '.yp-ciruela .ys-capa{background:#1d1218;color:#f6e7ee}.yp-ciruela .ys-capa h1{color:#ff8cc0}.yp-ciruela .ys-hint,.yp-ciruela .ys-capa label small{color:#c4a7b5}',
     '.yp-ciruela .ys-capa input{background:#24171e;color:#f6e7ee;border-color:#4a2d3c}',
     '.yp-ciruela .yp-foto{background:#24171e;border-color:#4a2d3c}',
@@ -239,19 +236,25 @@
     try { document.dispatchEvent(new CustomEvent('yp-sesion', { detail: s })); } catch (e) {}
   }
   var ROL_TXT = { 'Dueño': 'Dueño', 'iPad': 'iPad del estudio' };
+  var LUNA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 1 1 9.8 3.5a6.8 6.8 0 0 0 10.7 10.7z"/></svg>';
+  var SOL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg>';
   function pintarQuien(s) {
     var sal = document.getElementById('saludo');
     if (sal) sal.textContent = 'Hola, ' + (s.usuario || s.nombre);
     var box = document.getElementById('ysQuien');
     if (!box) { box = document.createElement('div'); box.id = 'ysQuien'; box.className = 'ys-quien'; if (sal && sal.parentNode) sal.parentNode.insertBefore(box, sal.nextSibling); else document.body.insertBefore(box, document.body.firstChild); }
-    box.innerHTML = '<span class="ys-chip">' + esc(s.usuario || s.nombre) + ' · ' + esc(ROL_TXT[s.rol] || s.rol) + '</span><span class="ys-temas" role="group" aria-label="Tema de colores">' +
-      Object.keys(TEMAS).map(function (k) { return '<button type="button" data-tema="' + k + '" aria-pressed="' + (tema() === k) + '">' + TEMAS[k] + '</button>'; }).join('') +
-      '</span><button class="ys-link" type="button" id="ysCambiar">Cambiar de persona</button>';
-    box.querySelector('.ys-temas').onclick = function (e) {
-      var b = e.target.closest('[data-tema]'); if (!b) return;
-      ls.set('yp_tema', b.getAttribute('data-tema')); ponerTema(tema());
-      [].slice.call(this.querySelectorAll('[data-tema]')).forEach(function (x) { x.setAttribute('aria-pressed', x === b); });
+    box.innerHTML = '<span class="ys-chip">' + esc(s.usuario || s.nombre) + ' · ' + esc(ROL_TXT[s.rol] || s.rol) + '</span>' +
+      '<button class="ys-tema" type="button" id="ysTema"></button><button class="ys-link" type="button" id="ysCambiar">Cambiar de persona</button>';
+    var bt = document.getElementById('ysTema');
+    // En Claro se ve la luna (toca para Oscuro); en Oscuro se ve el sol (toca para Claro)
+    var pintarTema = function () {
+      var osc = tema() === 'ciruela';
+      bt.innerHTML = osc ? SOL : LUNA;
+      bt.setAttribute('aria-label', osc ? 'Cambiar a tema claro' : 'Cambiar a tema oscuro');
+      bt.title = osc ? 'Tema claro' : 'Tema oscuro';
     };
+    pintarTema();
+    bt.onclick = function () { ls.set('yp_tema', tema() === 'ciruela' ? 'normal' : 'ciruela'); ponerTema(tema()); pintarTema(); };
     document.getElementById('ysCambiar').onclick = function () {
       if (confirm('¿Seguro que quieres cerrar tu sesión y cambiar de persona?')) cerrar('');
     };
