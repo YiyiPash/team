@@ -21,6 +21,9 @@
   // Fuera de yiyipash.com (una copia en la computadora) no hay servidor: se comporta como dueño, sin pedir nada
   var SIN_SERVIDOR = !/(\.github\.io|(^|\.)yiyipash\.com|^localhost|^127\.0\.0\.1)$/.test(location.hostname);
 
+  // (12/12) ¿El navegador deja guardar? Si no (memoria bloqueada), se avisa al entrar. La navegación privada de Safari sí deja
+  // guardar mientras la pestaña siga abierta y no se puede detectar sin falsos avisos: por eso solo se avisa si falla de verdad.
+  var SIN_MEMORIA = (function () { try { var k = 'yp_prueba_memoria'; localStorage.setItem(k, '1'); var ok = localStorage.getItem(k) === '1'; localStorage.removeItem(k); return !ok; } catch (e) { return true; } })();
   var ls = {
     get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
     set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} },
@@ -57,16 +60,42 @@
   }
 
   // ── Toda petición al Apps Script lleva la sesión ─────────────────────
+  // (12/12) Si el servidor contesta que no hay sesión válida ("Tu sesión ya no vale…" o "Clave de equipo incorrecta",
+  // p. ej. el iPad pasó 6 h sin usarse o Safari en navegación privada borró la memoria), la página NO ve ese error:
+  // sale la pantalla de Entrar encima (lo capturado sigue detrás), y al entrar la misma petición se manda otra vez con la
+  // sesión nueva. Es seguro repetirla: el servidor la rechazó antes de hacer nada. "Sin acceso" no entra aquí.
   var fetch0 = window.fetch.bind(window);
+  var SIN_SESION = /sesión ya no vale|Clave de equipo incorrecta/i;
+  var AVISO_CERRADA = 'Tu sesión se cerró. Vuelve a entrar con tu PIN.';
+  var esperaEntrar = null, soltarEntrar = null;
+  function pedirEntrar() {
+    if (!esperaEntrar) {
+      esperaEntrar = new Promise(function (res) { soltarEntrar = res; });
+      cerrar(AVISO_CERRADA);
+    }
+    return esperaEntrar;
+  }
+  function conSesion(init, forzar) {
+    if (!init || typeof init.body !== 'string' || init.body.charAt(0) !== '{') return init;
+    var s = leerSesion();
+    if (!s) return init;
+    try { var b = JSON.parse(init.body); if (!b.sesion || forzar) { b.sesion = s.token; return Object.assign({}, init, { body: JSON.stringify(b) }); } } catch (e) {}
+    return init;
+  }
   window.fetch = function (url, init) {
     var u = String(url && url.url || url || ''), api = /\/exec(\?|$)/.test(u);
-    if (api && init && typeof init.body === 'string' && init.body.charAt(0) === '{') {
-      var s = leerSesion();
-      if (s) { try { var b = JSON.parse(init.body); if (!b.sesion) { b.sesion = s.token; init = Object.assign({}, init, { body: JSON.stringify(b) }); } } catch (e) {} }
-    }
-    var p = fetch0(url, init);
-    if (api) p.then(function (r) { r.clone().json().then(function (j) { if (j && !j.ok && /sesión ya no vale/i.test(j.error || '')) cerrar('Tu sesión terminó. Vuelve a entrar.'); }).catch(function () {}); }).catch(function () {});
-    return p;
+    if (!api) return fetch0(url, init);
+    var accion = ''; try { accion = String(JSON.parse(init.body).action || ''); } catch (e) {}
+    var intento = function (n) {
+      return fetch0(url, conSesion(init, n > 0)).then(function (r) {
+        if (n > 1 || /^consent_perf_(entrar|crear_pin)$/.test(accion)) return r;
+        return r.clone().json().then(function (j) {
+          if (!(j && !j.ok && SIN_SESION.test(j.error || ''))) return r;
+          return pedirEntrar().then(function () { return intento(n + 1); });
+        }, function () { return r; });
+      });
+    };
+    return intento(0);
   };
   function api(action, data) {
     var body = Object.assign({ action: action, clave: ls.get(K.clave) || '' }, data || {});
@@ -161,6 +190,7 @@
     paso.aviso = aviso || '';
     var nuevo = false;   // (Luis, 20/11) entrar ya no pide la clave del aparato: basta usuario + PIN. La clave maestra solo se pide al crear un PIN.
     abrirCapa((paso.aviso ? '<p class="ys-aviso">' + esc(paso.aviso) + '</p>' : '') +
+      (SIN_MEMORIA ? '<p class="ys-aviso">Este navegador no está guardando nada (¿navegación privada?). El aparato no recordará tu sesión: usa Safari o Chrome normal.</p>' : '') +
       '<h1>Entrar</h1><form class="ys-card" id="ysF" autocomplete="off">' +
       '<label>Usuario<input type="text" id="ysU" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Ej. luis" value="' + esc(paso.usuario) + '"></label>' +
       '<label>PIN<input type="password" id="ysP" class="ys-pin" inputmode="numeric" placeholder="6 números"></label>' +
@@ -217,8 +247,14 @@
     if (s.colab && s.clave_rol !== 'ipad') { ls.set('yp_elaboro_id', s.colab.id); ls.set('yp_elaboro_alias', s.colab.alias); }
     else { ls.del('yp_elaboro_id'); ls.del('yp_elaboro_alias'); }
     paso = { usuario: '', pin: '', clave: '', aviso: '' };
-    // La misma persona (se le cerró por tiempo): sigue donde estaba. Otra persona: siempre al Inicio.
-    if (sesionAlAbrir && sesionAlAbrir.id === s.id) { sesionAlAbrir = s; cerrarCapa(); return aplicar(s); }
+    // La misma persona (se le cerró por tiempo): sigue donde estaba. Si la sesión se cerró sola (tiempo o el servidor ya no la
+    // aceptó), quien entre también sigue en la página con lo capturado, si tiene acceso (Luis, 12/12). Otra persona por
+    // "Cambiar de persona": siempre al Inicio.
+    if (seguirAqui || (sesionAlAbrir && sesionAlAbrir.id === s.id)) {
+      seguirAqui = false; sesionAlAbrir = s; cerrarCapa(); aplicar(s);
+      if (soltarEntrar) { var f = soltarEntrar; esperaEntrar = soltarEntrar = null; f(s); }   // repite lo que el servidor rechazó
+      return;
+    }
     if (PAG === 'inicio') return location.reload();
     location.replace(INICIO);
   }
@@ -259,7 +295,9 @@
       if (confirm('¿Seguro que quieres cerrar tu sesión y cambiar de persona?')) cerrar('');
     };
   }
+  var seguirAqui = false;
   function cerrar(aviso) {
+    seguirAqui = !!aviso;             // se cerró sola (con aviso) → al entrar sigue aquí; "Cambiar de persona" (sin aviso) → al Inicio
     ls.del(K.sesion);
     window.YP_SESION = null;
     pantallaEntrar(aviso);
@@ -269,7 +307,7 @@
   var ultimo = 0;
   function actividad() { var t = Date.now(); if (t - ultimo > 20000) { ultimo = t; if (leerSesion()) ls.set(K.act, String(t)); } }
   function vencida(s) { var a = Number(ls.get(K.act)) || 0; return !!(s && a && Date.now() - a > limiteDe(s)); }
-  var avisoTiempo = function (s) { return (s && s.clave_rol === 'ipad' ? 'El iPad estuvo 6 horas' : 'El aparato estuvo 48 horas') + ' sin usarse. Lo que estaba a medias se guardó.'; };
+  var avisoTiempo = function (s) { return 'Tu sesión se cerró porque ' + (s && s.clave_rol === 'ipad' ? 'el iPad estuvo 6 horas' : 'el aparato estuvo 48 horas') + ' sin usarse. Vuelve a entrar con tu PIN.'; };
   function revisarHora() { var s = leerSesion(); if (s && vencida(s) && !capaAbierta()) cerrar(avisoTiempo(s)); }
   ['pointerdown', 'keydown', 'touchstart'].forEach(function (ev) { document.addEventListener(ev, actividad, { passive: true, capture: true }); });
   setInterval(revisarHora, 30000);
@@ -280,7 +318,7 @@
   function arrancar() {
     if (SIN_SERVIDOR) return aplicar({ id: 'PRF-000', usuario: 'Demo', nombre: 'Demo', rol: 'Dueño', clave_rol: 'dueno', modulos: [], colab: null });
     var s = leerSesion(), aviso = '';
-    if (s && vencida(s)) { aviso = avisoTiempo(s); sesionAlAbrir = s; ls.del(K.sesion); s = null; }
+    if (s && vencida(s)) { aviso = avisoTiempo(s); sesionAlAbrir = s; seguirAqui = true; ls.del(K.sesion); s = null; }
     if (!s) return pantallaEntrar(aviso);
     sesionAlAbrir = s;
     actividad();
@@ -295,7 +333,7 @@
       if (JSON.stringify([n.usuario, n.rol, n.clave_rol, n.modulos]) === antes) return;
       ls.set(K.sesion, JSON.stringify(n)); sesionAlAbrir = n;
       if (!capaAbierta()) aplicar(n);
-    }).catch(function (x) { if (/sesión ya no vale/i.test(x.message)) cerrar('Tu sesión terminó. Vuelve a entrar.'); });
+    }).catch(function (x) { if (SIN_SESION.test(x.message) && !capaAbierta()) cerrar(AVISO_CERRADA); });
   }
   // ── Avance guardado de un formulario (Luis, 20/11): si sales a medias y regresas al mismo registro, sigue ahí.
   // Vive en esta pestaña y es de quien lo empezó. YP.avance(form, clave) → { restaurar() → true si había, borrar() }
