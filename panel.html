@@ -48,11 +48,6 @@ select{width:100%;font:inherit;padding:10px 12px;border:1.5px solid var(--line);
 .pagos{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .pagos label{font-weight:500}
 .aviso-f{background:var(--k-fff7e6,#fff7e6);border:1.5px solid #f3d08a;color:var(--k-7a4b00,#7a4b00);border-radius:10px;padding:9px 12px;font-size:13px;margin:0}
-/* Total del día (22/11, Luis): dorado discreto, solo dueños */
-.oro{justify-self:start;border:1.5px solid #d9b45a;background:var(--k-fffaf0,#fffaf0);color:var(--k-8a6414,#8a6414);border-radius:999px;font:inherit;font-size:13px;font-weight:700;padding:7px 14px;cursor:pointer}
-.oro:focus-visible{outline:3px solid #e8c877;outline-offset:2px}
-.totdia{background:var(--k-fffaf0,#fffaf0);border:1.5px solid #ecd9a6;border-radius:16px;padding:14px;display:grid;gap:8px}
-.totdia .grande{font-size:26px;font-weight:700;color:var(--k-8a6414,#8a6414);font-variant-numeric:tabular-nums}
 </style>
 </head>
 <body>
@@ -71,12 +66,6 @@ select{width:100%;font:inherit;padding:10px 12px;border:1.5px solid var(--line);
   </section>
 
   <section id="vLista" class="lista">
-    <button class="oro" type="button" id="bTotal" hidden>Total del día</button>
-    <div class="totdia" id="vTotal" hidden>
-      <p class="mu" id="totCargando" style="margin:0">Sumando las notas de hoy…</p>
-      <p class="err" id="eTotal" hidden></p>
-      <div id="totDatos" hidden></div>
-    </div>
     <label for="q" id="lQ">Buscar en las notas de hoy<input type="search" id="q" placeholder="Número, nombre o correo" autocomplete="off"></label>
     <label for="fecha" id="lFecha" hidden>Del día (opcional)<input type="date" id="fecha"></label>
     <p class="err" id="eLista" hidden></p>
@@ -166,7 +155,7 @@ async function buscar(){
     const filtro=$('q').value.trim()||(ANT&&$('fecha').value);
     $('estado').textContent=ANT?(d.notas.length?(filtro?'':'Las 30 más recientes'):'No encontré notas con esa búsqueda.')
       :d.notas.length?($('q').value.trim()?'':'Notas de hoy'):($('q').value.trim()?'No encontré notas de hoy con esa búsqueda.':'Hoy todavía no hay notas.');
-    esDueno=!!d.dueno;$('bTotal').hidden=!esDueno||ANT||!$('vTotal').hidden;
+    esDueno=!!d.dueno;
     // Luis (22/11): en la lista, los montos solo los ven los dueños
     $('notas').innerHTML=d.notas.map(n=>'<button class="nota" type="button" data-id="'+esc(n.id)+'"><span><b>'+esc(n.id)+' · '+esc(n.nombre)+'</b><small>'+esc(fechaTxt(n.fecha))+' · '+esc(n.lugar)+'</small></span><span class="der">'+(n.estado==='Anulada'?'<span class="pill">Anulada</span>':n.total!==null&&n.total!==undefined?esc(dinero(n.total)):'')+'</span></button>').join('');
   }catch(x){if(mio===turno){$('estado').textContent='';error('eLista',x.message);}}
@@ -319,24 +308,7 @@ $('vLigarCons').onclick=e=>{
   };
 };
 function aLista(){$('vNota').hidden=true;$('vLista').hidden=false;$('aLista').hidden=true;actual=null;buscar();}
-// Total del día (22/11, Luis): solo dueños. Desde el 12/12 ya no pide el PIN otra vez: se ve directo. No se guarda: al salir se oculta.
-function cerrarTotal(){$('vTotal').hidden=true;$('totDatos').innerHTML='';$('bTotal').hidden=!esDueno||ANT;}
-$('bTotal').onclick=async()=>{
-  $('bTotal').hidden=true;$('vTotal').hidden=false;$('totCargando').hidden=false;$('totDatos').hidden=true;error('eTotal','');
-  try{
-    const t=await api('consent_nota_total',{});
-    $('totCargando').hidden=true;$('totDatos').hidden=false;
-    $('totDatos').innerHTML='<div class="fila"><b>Venta de hoy</b><span class="mu">'+esc(t.notas)+(t.notas===1?' nota':' notas')+'</span></div><div class="grande">'+esc(dinero(t.total))+'</div>'
-      +['Efectivo','Transferencia','Tarjeta'].filter(k=>t.pagos[k]).map(k=>'<div class="fila"><span>'+k+'</span><span>'+esc(dinero(t.pagos[k]))+'</span></div>').join('')
-      // 12/12: "Por cobrar (saldos)" sumaba Saldo_Pendiente (= total − anticipo), que casi siempre es la venta entera; se enseña el anticipo
-      +(t.anticipos?'<div class="fila"><span>Anticipos cobrados antes (cita o pedido)</span><span>'+esc(dinero(t.anticipos))+'</span></div>':'')
-      +(t.lugares.length>1?'<div class="ev">'+t.lugares.map(l=>'<div class="fila"><span>'+esc(l.lugar)+'</span><span>'+esc(dinero(l.total))+'</span></div>').join('')+'</div>':'')
-      +(window.YP&&YP.puede('finanzas')?'<a class="mu" href="finanzas.html" style="font-weight:600;color:var(--k-8a6414,#8a6414)">Ver por forma de pago, otros días y lugares →</a>':'')
-      +'<button class="btn sec" type="button" id="bOcultarTot">Ocultar</button>';
-    $('bOcultarTot').onclick=cerrarTotal;
-  }catch(x){$('totCargando').hidden=true;error('eTotal',x.message);
-    $('totDatos').hidden=false;$('totDatos').innerHTML='<button class="btn sec" type="button" id="bOcultarTot">Cerrar</button>';$('bOcultarTot').onclick=cerrarTotal;}
-};
+// 12/12: Luis quitó el "Total del día" de aquí; lo ve en Finanzas (finanzas.html).
 $('aLista').onclick=aLista;
 $('notas').onclick=async e=>{
   const b=e.target.closest('[data-id]');if(!b)return;
