@@ -1,0 +1,59 @@
+/* Estilo compartido del sistema del equipo — rediseño "App limpia" (Luis, 13/12/2026).
+   Va DESPUÉS del <style> de cada página (menos la nota, que tiene su propio diseño): cambia letras, colores y acomodo,
+   nunca cómo funciona algo. Una sola letra (Plus Jakarta Sans), fondo gris claro, tarjetas blancas y el rosa solo en lo importante.
+   El tema Oscuro lo pone sesion.js (:root.yp-ciruela). El menú ☰ y la casita también viven en sesion.js. */
+
+:root{
+  --bg:#f5f5f7; --surface:#ffffff; --fg:#18181b; --mu:#5b5b66; --line:#e4e4e7;
+  --accent:#c42a6e; --accent2:#d9468a; --soft:#fce7f1; --on-accent:#ffffff;
+  --font:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --title:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --sombra:0 1px 2px rgba(16,16,20,.05),0 1px 1px rgba(16,16,20,.03);
+}
+:root.yp-ciruela{--sombra:none}
+
+body{font-family:var(--font);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+button,input,select,textarea{font-family:inherit}
+
+/* Títulos: negros y firmes, sin rosa */
+h1{font-family:var(--font);font-weight:800;color:var(--fg);letter-spacing:-.5px}
+:root.yp-ciruela h1{color:var(--fg)}
+.logo{height:34px}
+
+/* Botones: rosa liso; el secundario, blanco con borde gris */
+.btn{background:var(--accent);border-radius:12px;font-weight:700;box-shadow:none}
+.btn.sec{background:var(--surface);color:var(--fg);border:1px solid var(--line)}
+.btn:focus-visible,.chip:focus-visible,.mini:focus-visible,.op:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.mini{border:1px solid var(--line);color:var(--fg);background:var(--surface)}
+
+/* Tarjetas: blancas, borde gris fino y sombra muy leve */
+.card,.fsec,.clave,.rec,.ev,.result,.box-card{border:1px solid var(--line);border-radius:14px;box-shadow:var(--sombra)}
+.card h2{color:var(--fg)}
+.sec2{color:var(--mu)}
+.recientes h2{color:var(--fg)}
+.zone{border:1px solid var(--line)}
+
+/* Botones de opción (chips): grises; el elegido, rosa */
+.chip{border:1px solid var(--line)}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+
+/* Campos */
+input[type=text],input[type=tel],input[type=email],input[type=date],input[type=time],input[type=number],input[type=search],input[type=password],select,textarea{
+  border-width:1px;border-color:var(--line);border-radius:10px}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 18%,transparent)}
+
+/* Ventanas que salen de abajo: fondo gris, no ciruela */
+.hoja,.ficha,.capa,.lector,.sheet{background:rgba(9,9,11,.45)}
+
+/* Pantalla ancha con menú fijo a la izquierda (sesion.js): lo que tapa toda la pantalla empieza después del menú */
+@media (min-width:1000px){
+  html.yp-lateral .panel,html.yp-lateral .flotan,html.yp-lateral .visor{left:260px}
+}
+
+/* Encabezados con varios botones: si no caben, bajan a otro renglón (no se salen de la pantalla) */
+.brand{flex-wrap:wrap;row-gap:8px}
+.brand .fila{flex-wrap:wrap}
+.brand .btn{white-space:nowrap}
+a.btn{text-decoration:none}
+.cargando{background:rgba(245,245,247,.92)}
+.loading{background:var(--bg)}

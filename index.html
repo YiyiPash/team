@@ -7,108 +7,110 @@
 <title>Inicio del equipo · Yiyi Pash</title><link rel="icon" type="image/png" sizes="32x32" href="https://yiyipash.com/team/icono-32.png"><link rel="icon" type="image/png" sizes="192x192" href="https://yiyipash.com/team/icono-192.png"><link rel="apple-touch-icon" href="https://yiyipash.com/team/icono-180.png">
 <meta name="robots" content="noindex">
 <meta name="apple-mobile-web-app-title" content="Yiyi Pash">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Titan+One&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
 <style>
-/* Inicio del equipo: el único link que guarda el equipo. Misma marca que Fichas y el consentimiento. */
+/* Inicio del equipo: el único link que guarda el equipo. Rediseño "App limpia" (Luis, 13/12): buscador, los números del día y
+   una lista "Para hoy". Todos los módulos viven en el menú ☰ (sesion.js); aquí solo lo que se usa a diario. */
 :root{
-  --bg:#ffe1ee; --surface:#ffffff; --fg:#3b1f2e; --mu:#7d5468; --line:#f8c4dc;
-  --accent:#d6347f; --accent2:#ff74af; --on-accent:#ffffff; --bad:#c0262d;
-  --font:'Montserrat',system-ui,sans-serif; --title:'Titan One','Montserrat',system-ui,sans-serif;
+  --bg:#f5f5f7; --surface:#ffffff; --fg:#18181b; --mu:#5b5b66; --line:#e4e4e7;
+  --accent:#c42a6e; --accent2:#d9468a; --on-accent:#ffffff; --bad:#c0262d;
+  --font:"Plus Jakarta Sans",system-ui,sans-serif;
   color-scheme:light;
 }
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font);font-size:15px;line-height:1.45;
-  padding:14px max(16px,env(safe-area-inset-right,0px)) 40px max(16px,env(safe-area-inset-left,0px))}
-.app{max-width:520px;margin:0 auto;display:grid;gap:12px}
-.logo{height:46px;width:auto;display:block}
-h1{font-family:var(--font);font-weight:700;font-size:23px;line-height:1.2;color:var(--k-b82a6c,#b82a6c);margin:2px 0 0;letter-spacing:-.2px}
-/* Módulos: cada uno con su color (Luis, 19/11) */
-.m-cons{--c:#d6347f;--c2:#ffd3e6}
-.m-vent{--c:#dd6a3a;--c2:#ffe0cf}
-.m-cli{--c:#8a4fc7;--c2:#ecdcfb}
-.m-ayu{--c:#2a8f7e;--c2:#cff0e9}
-.m-conf{--c:#4b5a74;--c2:#dde3ee}
-.m-av{--c:#1f8a5b;--c2:#d3f1e2}
-.m-cit{--c:#2b72b8;--c2:#d4e6f8}
-.m-tar{--c:#6f43b8;--c2:#e9def9}
-.m-fin{--c:#9a6a12;--c2:#f6e7c4}
-.mod{display:grid;gap:8px}
-.mod h2{margin:10px 0 0;font-size:12.5px;font-weight:700;letter-spacing:.9px;text-transform:uppercase;color:var(--c);display:flex;align-items:center;gap:7px}
-.mod h2::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--c)}
-.op{display:flex;align-items:center;gap:13px;background:var(--surface);border:1.5px solid var(--c2);border-radius:16px;
-  padding:12px 14px;color:var(--fg);text-decoration:none;min-height:72px;box-shadow:0 2px 0 var(--c2)}
-.op:focus-visible,.btn:focus-visible{outline:3px solid var(--c,var(--accent2));outline-offset:2px}
-.op .ic{flex:none;width:52px;height:52px;border-radius:15px;display:grid;place-items:center;background:var(--surface,#fff);border:1.5px solid var(--c2);box-shadow:0 2px 0 var(--c2);color:var(--c)}
-.op .ic svg{width:36px;height:36px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-.op .ic .r{fill:color-mix(in srgb,var(--c2) 78%,var(--c) 22%)}
-.op .ic .w{fill:#fff}
-.op b{display:block;font-size:16.5px;color:var(--c)}
-.op small{display:block;font-size:13px;color:var(--mu)}
-.op.hay{background:linear-gradient(135deg,var(--c),color-mix(in srgb,var(--c) 62%,#fff));border-color:transparent}
-.op.hay b,.op.hay small{color:var(--on-accent)}
-.op.hay .ic{background:var(--surface,#fff)}
-.cuenta{display:inline-block;min-width:22px;padding:0 7px;margin-left:6px;border-radius:999px;background:var(--surface,#fff);color:var(--c);font-size:13px;text-align:center}
-.clave{background:var(--surface);border:1.5px solid var(--line);border-radius:16px;padding:14px;display:grid;gap:8px}
-.clave label{font-size:13px;font-weight:600}
-.clave input{width:100%;font:inherit;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;margin-top:4px}
-.btn{border:none;border-radius:999px;background:linear-gradient(135deg,var(--accent),var(--accent2));color:var(--on-accent);
-  font-family:inherit;font-weight:700;font-size:14px;padding:10px 14px;cursor:pointer}
-.err{color:var(--bad);font-size:13px;margin:0}
+  padding:calc(10px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 40px max(16px,env(safe-area-inset-left,0px))}
+.app{max-width:560px;margin:0 auto;display:grid;gap:16px}
+@media (min-width:700px){.app{max-width:720px;gap:18px}}
+/* Colores de cada módulo (Luis, 19/11), más sobrios */
+.m-cons{--c:#c42a6e;--c2:#fce7f1}
+.m-vent{--c:#b4501c;--c2:#fdebdd}
+.m-cli{--c:#7a3fbf;--c2:#f0e6fb}
+.m-conf{--c:#4b5a74;--c2:#e5e9f0}
+.m-av{--c:#17784d;--c2:#ddf3e8}
+.m-cit{--c:#1f5fa8;--c2:#e1edfa}
+.m-tar{--c:#5e36a8;--c2:#ece5f8}
+/* Barra de arriba: ☰ · logo */
+.ini-top{display:grid;grid-template-columns:42px 1fr 42px;align-items:center;gap:8px}
+.logo{height:38px;width:auto;display:block;justify-self:center}
+.yp-ciruela .logo{background:#ffe1ee;border-radius:12px;padding:4px 8px;height:44px}
+.ini-hola{display:grid;gap:2px}
+.ini-fecha{margin:0;font-size:13px;font-weight:600;color:var(--mu)}
+h1{font-size:28px;font-weight:800;line-height:1.15;margin:0;letter-spacing:-.6px}
+.ys-quien{margin-top:8px;justify-content:flex-start}#ysCambiar{margin-left:auto}
+/* Buscador: lleva al expediente (la búsqueda se escribe allá; nada viaja en la liga) */
+.ini-buscar{display:flex;align-items:center;gap:10px;min-height:52px;padding:0 14px;background:var(--surface);border:1px solid var(--line);border-radius:14px;
+  color:var(--mu);text-decoration:none;box-shadow:var(--sombra);font-size:15px;font-weight:500}
+.ini-buscar svg{width:20px;height:20px;flex:none}
+.ini-buscar span{flex:1;min-width:0}
+.ini-buscar small{font-size:11.5px;font-weight:700;letter-spacing:.3px;color:var(--mu);background:var(--bg);border-radius:6px;padding:3px 7px}
+/* Lo que más se hace */
+.ini-acc{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.ini-acc a{display:flex;align-items:center;justify-content:center;gap:8px;min-height:54px;padding:0 12px;border-radius:14px;text-decoration:none;font-weight:700;font-size:15px;text-align:center}
+.ini-acc svg{width:21px;height:21px;flex:none}
+.ini-pri{background:var(--accent);color:var(--on-accent)}
+.ini-sec{background:var(--surface);color:var(--fg);border:1px solid var(--line);box-shadow:var(--sombra)}
+.ini-sec svg{color:var(--accent)}
+/* Los números del día */
+.ini-num{display:grid;grid-template-columns:repeat(auto-fit,minmax(74px,1fr));gap:8px}
+.num{display:flex;flex-direction:column;gap:2px;min-height:78px;padding:12px;background:var(--surface);border:1px solid var(--line);border-radius:14px;
+  text-decoration:none;color:var(--fg);box-shadow:var(--sombra)}
+.num b{font-size:27px;font-weight:800;line-height:1.1;color:var(--mu);font-variant-numeric:tabular-nums;letter-spacing:-.5px}
+.num span{font-size:12.5px;font-weight:700;color:var(--mu);line-height:1.2}
+.num.hay{border-color:color-mix(in srgb,var(--c) 40%,var(--line))}
+.num.hay b{color:var(--c)}
+/* Para hoy */
+.ini-lista{background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--sombra);overflow:hidden}
+.ini-lista h2{margin:0;padding:14px 16px 10px;font-size:15px;font-weight:800;letter-spacing:-.2px}
+.fila{display:flex;align-items:center;gap:12px;padding:11px 14px;border-top:1px solid var(--line);text-decoration:none;color:var(--fg);min-height:66px}
+.fila .ic{width:40px;height:40px;border-radius:11px;background:var(--c2);color:var(--c);display:grid;place-items:center;flex:none}
+.fila .ic svg{width:21px;height:21px}
+.fila .tx{flex:1;min-width:0}
+.fila b{display:block;font-size:15px;font-weight:700}
+.fila small{display:block;font-size:13px;color:var(--mu)}
+.fila .cta{min-width:26px;height:24px;padding:0 8px;border-radius:999px;background:var(--c2);color:var(--c);font-size:12.5px;font-weight:800;display:grid;place-items:center}
+.fila .cta:empty{display:none}
+.fila .fl{width:18px;height:18px;color:var(--mu);flex:none}
+@media (hover:hover){.fila:hover,.num:hover,.ini-buscar:hover{background:color-mix(in srgb,var(--surface) 94%,var(--fg))}}
+.ini-todo.yp-menu-bt{display:flex;width:100%;height:auto;min-height:50px;gap:8px;justify-content:center;align-items:center;font:700 14.5px var(--font);color:var(--fg)}
+.ini-todo svg{width:20px;height:20px;color:var(--accent)}
+.num:focus-visible,.fila:focus-visible,.ini-buscar:focus-visible,.ini-acc a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+@media (min-width:700px){h1{font-size:32px}.fila{padding:12px 18px}}
 </style>
+<link rel="stylesheet" href="estilo.css">
 </head>
 <body>
 <div class="app">
-  <img class="logo" alt="Yiyi Pash" src="data:image/png;base64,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">
-  <h1 id="saludo">Inicio del equipo</h1>
-  <section class="mod m-cons" aria-labelledby="mC" data-ver="consentimiento fichas">
-    <h2 id="mC">Consentimientos</h2>
-    <a class="op" href="consentimiento/" data-ver="consentimiento"><span class="ic" aria-hidden="true"><svg viewBox="0 0 40 40"><rect class="r" x="9" y="7" width="22" height="28" rx="4"/><rect class="w" x="15" y="4.5" width="10" height="6" rx="2"/><path class="w" d="M20 27s-6-3.6-6-7.6a3.2 3.2 0 0 1 6-1.6 3.2 3.2 0 0 1 6 1.6c0 4-6 7.6-6 7.6z"/></svg></span><span><b>Generar consentimiento</b><small>Indicaciones, datos y salud de la clienta, perforación o tatuaje</small></span></a>
-    <a class="op" id="opFirmar" href="consentimiento/?ver=firmar" data-ver="consentimiento"><span class="ic" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M5 33c3-3 6 1 9-1s4-4 7-2"/><path class="r" d="M26 6.5l7.5 7.5L20 27.5l-8.5 1 1-8.5z"/><path d="M22.5 10l7.5 7.5"/></svg></span><span><b id="tFirmar">Por firmar</b><small id="sFirmar">Firma con su artista, ya con zonas y material listos</small></span></a>
-    <a class="op" href="fichas.html" data-ver="fichas"><span class="ic" aria-hidden="true"><svg viewBox="0 0 40 40"><rect class="r" x="5" y="9" width="30" height="24" rx="4"/><path d="M9 22h5l2.5-6 4.5 10 2.5-5H31"/></svg></span><span><b>Fichas del día</b><small>Salud y zonas de cada clienta, para la artista</small></span></a>
+  <header class="ini-top">
+    <button class="yp-menu-bt" type="button"></button>
+    <img class="logo" alt="Yiyi Pash" src="data:image/png;base64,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">
+    <span aria-hidden="true"></span>
+  </header>
+  <div class="ini-hola">
+    <p class="ini-fecha" id="fecha"></p>
+    <h1 id="saludo">Inicio del equipo</h1>
+  </div>
+  <a class="ini-buscar" href="fichas.html#buscar" data-ver="fichas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg><span>Buscar clienta</span><small>EXPEDIENTE</small></a>
+  <div class="ini-acc" data-ver="consentimiento nota">
+    <a class="ini-pri" href="consentimiento/" data-ver="consentimiento"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 3h6v3H9z"/><path d="M12 10v6M9 13h6"/></svg>Consentimiento</a>
+    <a class="ini-sec" href="nota/" data-ver="nota"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg>Nueva nota</a>
+  </div>
+  <div class="ini-num" data-ver="consentimiento nota citas agendar avisos">
+    <a class="num m-cons" id="opFirmar" href="consentimiento/?ver=firmar" data-ver="consentimiento"><b id="nFirmar">–</b><span>Por firmar</span></a>
+    <a class="num m-vent" id="opCobrar" href="nota/?ver=cobrar" data-ver="nota"><b id="nCobrar">–</b><span>Por cobrar</span></a>
+    <a class="num m-cit" id="opCitas" href="citas.html" data-ver="citas agendar"><b id="nCitas">–</b><span>Citas hoy</span></a>
+    <a class="num m-av" id="opAvisos" href="avisos.html" data-ver="avisos"><b id="nAvisos">–</b><span>Avisos</span></a>
+  </div>
+  <section class="ini-lista" aria-labelledby="tHoy" data-ver="citas agendar pedidos tareas fichas panel">
+    <h2 id="tHoy">Para hoy</h2>
+    <a class="fila m-cit" href="citas.html" data-ver="citas agendar"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span><span class="tx"><b>Agenda</b><small id="sCitas">Citas del día y horarios libres</small></span><span class="cta" id="cCitas"></span><svg class="fl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
+    <a class="fila m-cons" href="fichas.html" data-ver="fichas"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 5.6a5 5 0 00-7.1 0L12 7.3l-1.7-1.7a5 5 0 00-7.1 7.1L12 21.5l8.8-8.8a5 5 0 000-7.1z"/></svg></span><span class="tx"><b>Fichas del día</b><small>Salud y zonas de cada clienta, para la artista</small></span><svg class="fl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
+    <a class="fila m-vent" id="opPedidos" href="pedidos.html" data-ver="pedidos"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/></svg></span><span class="tx"><b>Pedidos</b><small id="sPedidos">Encargos de clientas</small></span><span class="cta" id="cPedidos"></span><svg class="fl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
+    <a class="fila m-tar" id="opTareas" href="tareas.html" data-ver="tareas"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 12l3 3 5-6"/></svg></span><span class="tx"><b>Mis tareas</b><small id="sTareas">Lo de hoy por área y persona</small></span><span class="cta" id="cTareas"></span><svg class="fl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
+    <a class="fila m-conf" href="panel.html" data-ver="panel"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 103-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg></span><span class="tx"><b>Notas del día</b><small>Corregir, reenviar o anular notas de hoy</small></span><svg class="fl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
   </section>
-  <section class="mod m-cit" aria-labelledby="mT" data-ver="citas agendar">
-    <h2 id="mT">Citas</h2>
-    <a class="op" id="opCitas" href="citas.html" data-ver="citas agendar"><span class="ic" aria-hidden="true"><svg viewBox="0 0 40 40"><rect class="r" x="6" y="8" width="28" height="26" rx="4"/><path d="M6 15h28M13 5v6M27 5v6"/><circle class="w" cx="20" cy="25" r="5.5"/><path d="M20 22.5V25l1.8 1.2"/></svg></span><span><b id="tCitas">Agenda</b><small id="sCitas">Citas del día, horarios libres y los horarios de Yol</small></span></a>
-  </section>
-  <section class="mod m-tar" aria-labelledby="mK" data-ver="tareas">
-    <h2 id="mK">Tareas</h2>
-    <a class="op" id="opTareas" href="tareas.html" data-ver="tareas"><span class="ic" aria-hidden="true"><svg viewBox="0 0 40 40"><rect class="r" x="7" y="6" width="26" height="29" rx="4"/><rect class="w" x="12" y="12" width="5" height="5" rx="1.2"/><path d="M12.8 14.4l1.4 1.4 2.3-2.6M21 14.5h7M12 23h5M21 23h7M12 29h5M21 29h7"/></svg></span><span><b id="tTareas">Pendientes</b><small id="sTareas">Lo de hoy por área y persona, proyectos e ideas</small></span></a>
-    <a class="op" href="tareas.html#junta" data-ver="dueno"><span class="ic" aria-hidden="true"><svg viewBox="0 0 40 40"><circle class="r" cx="13" cy="13" r="5"/><circle class="r" cx="27" cy="13" r="5"/><path class="r" d="M4 32c0-5 4-9 9-9s9 4 9 9z"/><path class="w" d="M18 32c0-5 4-9 9-9s9 4 9 9z"/></svg></span><span><b>Junta</b><small>Qué se hizo, qué está atorado, ideas y acuerdos (solo Luis y Yoltic)</small></span></a>
-  </section>
-  <section class="mod m-vent" aria-labelledby="mV" data-ver="nota panel precios catalogo pedidos">
-    <h2 id="mV">Ventas</h2>
-    <a class="op" href="nota/" data-ver="nota"><span class="ic" aria-hidden="true"><svg viewBox="0 0 40 40"><path class="r" d="M10 5h20v29l-3.3-2.2-3.4 2.2-3.3-2.2-3.4 2.2-3.3-2.2L10 34z"/><path d="M15 13h10M15 18h10M15 23h6"/></svg></span><span><b>Nueva nota</b><small>Productos, servicios o una venta sin consentimiento</small></span></a>
-    <a class="op" id="opCobrar" href="nota/?ver=cobrar" data-ver="nota"><span class="ic" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M10 11l13-6 3.5 6"/><rect class="r" x="5" y="11" width="29" height="22" rx="4"/><path class="w" d="M34 19h-6.5a3.5 3.5 0 0 0 0 7H34z"/><circle cx="28" cy="22.5" r="1.1"/></svg></span><span><b id="tCobrar">Por cobrar</b><small id="sCobrar">Consentimientos y prenotas que aún no tienen nota</small></span></a>
-    <a class="op" href="panel.html" data-ver="panel"><span class="ic" aria-hidden="true"><svg viewBox="0 0 40 40"><rect class="r" x="6" y="8" width="28" height="26" rx="4"/><path d="M6 15h28M13 5v6M27 5v6"/><path d="M14.5 24.5l4 4 7.5-8"/></svg></span><span><b>Notas del día</b><small>Corregir, reenviar o anular notas de hoy</small></span></a>
-    <a class="op" href="precios.html" data-ver="precios catalogo"><span class="ic" aria-hidden="true"><svg viewBox="0 0 40 40"><path class="r" d="M6 19.5V8a2 2 0 0 1 2-2h11.5L34 20.5 20.5 34z"/><circle class="w" cx="13" cy="13" r="2.8"/></svg></span><span><b>Precios</b><small>Busca el precio de cualquier pieza o servicio</small></span></a>
-    <a class="op" href="catalogo.html" data-ver="catalogo"><span class="ic" aria-hidden="true"><svg viewBox="0 0 40 40"><rect class="r" x="6" y="6" width="22" height="28" rx="4"/><path d="M11 13h12M11 18h12M11 23h7"/><path class="w" d="M24 31l1-5 8.5-8.5 4 4L29 30z"/></svg></span><span><b>Catálogo</b><small>Agregar, cambiar precio o dar de baja</small></span></a>
-    <a class="op" id="opPedidos" href="pedidos.html" data-ver="pedidos"><span class="ic" aria-hidden="true"><svg viewBox="0 0 40 40"><path class="r" d="M6 14l14-7 14 7v14l-14 7-14-7z"/><path d="M6 14l14 7 14-7M20 21v14"/><path class="w" d="M13 10.5l14 7v5l-3 1.5v-5L10 12z"/></svg></span><span><b id="tPedidos">Pedidos</b><small id="sPedidos">Encargos de clientas: pedido, llegó, avisado, entregado</small></span></a>
-    <a class="op" href="bazar.html" data-ver="pedidos precios catalogo"><span class="ic" aria-hidden="true"><svg viewBox="0 0 40 40"><rect class="r" x="5" y="11" width="30" height="21" rx="4"/><path d="M14 11l2.5-4h7L26 11"/><circle class="w" cx="20" cy="21.5" r="5.5"/></svg></span><span><b>Bazar: precios rápidos</b><small>Foto y precio de lo que no está en el catálogo</small></span></a>
-  </section>
-  <section class="mod m-fin" aria-labelledby="mN" data-ver="finanzas">
-    <h2 id="mN">Finanzas</h2>
-    <a class="op" href="finanzas.html" data-ver="finanzas"><span class="ic" aria-hidden="true"><svg viewBox="0 0 40 40"><rect class="r" x="5" y="10" width="30" height="21" rx="4"/><circle class="w" cx="20" cy="20.5" r="5.5"/><path d="M20 17.5v6M18.2 19c0-1 3.6-1 3.6.6 0 1.6-3.6.9-3.6 2.5 0 1.4 3.6 1.4 3.6.4"/><path d="M9 15h3M28 26h3"/></svg></span><span><b>Ventas por forma de pago</b><small>Efectivo, transferencia y tarjeta por día, lugar y nota</small></span></a>
-  </section>
-  <section class="mod m-cli" aria-labelledby="mL" data-ver="fichas clientas">
-    <h2 id="mL">Clientas</h2>
-    <a class="op" href="fichas.html#buscar" data-ver="fichas"><span class="ic" aria-hidden="true"><svg viewBox="0 0 40 40"><path class="r" d="M5 12a3 3 0 0 1 3-3h7l3 3h14a3 3 0 0 1 3 3v15a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3z"/><path d="M5 17h30"/><path class="w" d="M20 29s-4-2.4-4-5a2.1 2.1 0 0 1 4-1 2.1 2.1 0 0 1 4 1c0 2.6-4 5-4 5z"/></svg></span><span><b>Expediente</b><small>Busca a una clienta: perforaciones, visitas y fotos</small></span></a>
-    <a class="op" href="clientas.html" data-ver="clientas"><span class="ic" aria-hidden="true"><svg viewBox="0 0 40 40"><circle class="r" cx="16" cy="14" r="6"/><path class="r" d="M5 33c0-6 5-10 11-10s11 4 11 10z"/><path class="w" d="M31 16s-4.5-2.7-4.5-5.6a2.3 2.3 0 0 1 4.5-1.1 2.3 2.3 0 0 1 4.5 1.1c0 2.9-4.5 5.6-4.5 5.6z"/></svg></span><span><b>Datos y Pink Club</b><small>Corregir datos, puntos y notas de papel</small></span></a>
-    <a class="op" href="ligar.html" data-ver="dueno"><span class="ic" aria-hidden="true"><svg viewBox="0 0 40 40"><path class="r" d="M10 5h15l6 6v24H10z"/><path d="M25 5v6h6"/><path class="w" d="M15.5 25.5l3-3a3 3 0 0 1 4.2 0l.3.3a3 3 0 0 1 0 4.2l-3 3a3 3 0 0 1-4.2 0l-.3-.3a3 3 0 0 1 0-4.2z"/><path d="M15 17h11M15 21h5"/></svg></span><span><b>Notas por ligar</b><small>Aprobar qué nota es de qué clienta (solo Luis y Yoltic)</small></span></a>
-  </section>
-  <section class="mod m-av" aria-labelledby="mW" data-ver="avisos">
-    <h2 id="mW">Avisos</h2>
-    <a class="op" id="opAvisos" href="avisos.html" data-ver="avisos"><span class="ic" aria-hidden="true"><svg viewBox="0 0 40 40"><path class="r" d="M7.5 33l2.3-6.6A12.6 12.6 0 1 1 14.6 31z"/><path class="w" d="M15.2 14.6c.5 4.2 4.6 8.4 9.3 9.4l2.1-2.3-3.1-1.7-1.3 1.3c-1.7-.7-3.5-2.5-4.3-4.3l1.3-1.3-1.7-3.1z"/></svg></span><span><b id="tAvisos">Avisos por WhatsApp</b><small id="sAvisos">Manuales, bienvenidas, cumpleaños y revisiones por mandar</small></span></a>
-  </section>
-  <section class="mod m-conf" aria-labelledby="mF" data-ver="config dueno">
-    <h2 id="mF">Configuración</h2>
-    <a class="op" href="config.html" data-ver="config dueno"><span class="ic" aria-hidden="true"><svg viewBox="0 0 40 40"><path class="r" d="M17.6 5h4.8l.9 4.2a11 11 0 0 1 2.9 1.7l4.1-1.4 2.4 4.2-3.2 2.8a11 11 0 0 1 0 3.4l3.2 2.8-2.4 4.2-4.1-1.4a11 11 0 0 1-2.9 1.7l-.9 4.2h-4.8l-.9-4.2a11 11 0 0 1-2.9-1.7l-4.1 1.4-2.4-4.2 3.2-2.8a11 11 0 0 1 0-3.4L6.3 13.7l2.4-4.2 4.1 1.4a11 11 0 0 1 2.9-1.7z"/><circle class="w" cx="20" cy="18.4" r="4.6"/></svg></span><span><b>Configuración</b><small>Zonas, lugares, mensajes, equipo y accesos</small></span></a>
-    <a class="op" href="panel.html?ver=anteriores" data-ver="dueno"><span class="ic" aria-hidden="true"><svg viewBox="0 0 40 40"><rect class="r" x="7" y="9" width="26" height="25" rx="4"/><path d="M7 16h26M14 5v6M26 5v6"/><path d="M20 21v5l3 2"/></svg></span><span><b>Notas anteriores</b><small>Ver y corregir notas de otros días</small></span></a>
-  </section>
-  <section class="mod m-ayu" aria-labelledby="mA">
-    <h2 id="mA">Ayuda</h2>
-    <a class="op" href="ayuda.html"><span class="ic" aria-hidden="true"><svg viewBox="0 0 40 40"><path class="r" d="M20 11c-4-3-9-3-14-2v22c5-1 10-1 14 2z"/><path class="r" d="M20 11c4-3 9-3 14-2v22c-5-1-10-1-14 2z"/><path d="M20 11v22M10 15h5M10 20h5M25 15h5"/></svg></span><span><b>Manual y reglamento</b><small>Cómo se usa el sistema y las reglas del estudio</small></span></a>
-  </section>
+  <button class="yp-menu-bt ini-todo" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>Ver todos los módulos</button>
 </div>
 <script>
 const AS_URL='https://script.google.com/macros/s/AKfycbwJhAO5anQhZ_tzZ7f6jSE133AxFzSLU2rXkVH1vdtH9SlkMlbnvdjbez3786HIEhAf/exec';
@@ -120,43 +122,35 @@ async function api(action,clave){
   if(!j.ok)throw new Error(j.error||'Error del servidor');
   return j.data;
 }
-// La cuenta de Por cobrar se ve aquí para saber si alguien espera nota sin entrar a la nota
+{const f=new Date().toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long'});$('fecha').textContent=f.charAt(0).toUpperCase()+f.slice(1);}
+// Las cuentas se guardan en el aparato (yp_inicio_cuentas): salen al instante al abrir y el menú ☰ también las usa
 const CUENTAS='yp_inicio_cuentas';
 const hoyISO=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
 const guardadas=()=>{try{return JSON.parse(leer(CUENTAS)||'{}')}catch(e){return {}}};
-function pintarFirmar(n){
-  $('tFirmar').innerHTML='Por firmar'+(n?'<span class="cuenta">'+n+'</span>':'');
-  $('sFirmar').textContent=n===1?'Una clienta espera para firmar':n?n+' clientas esperan para firmar':'Nadie espera firma';
-  $('opFirmar').classList.toggle('hay',n>0);
+function numero(id,op,n,txt){
+  $(id).textContent=n;
+  $(op).classList.toggle('hay',n>0);
+  $(op).setAttribute('aria-label',txt);
 }
-function pintarCobrar(n){
-  $('tCobrar').innerHTML='Por cobrar'+(n?'<span class="cuenta">'+n+'</span>':'');
-  $('sCobrar').textContent=n===1?'Una nota pendiente de cobrar':n?n+' notas pendientes de cobrar':'Nada pendiente de cobrar';
-  $('opCobrar').classList.toggle('hay',n>0);
-}
-function pintarAvisos(n){
-  $('tAvisos').innerHTML='Avisos por WhatsApp'+(n?'<span class="cuenta">'+n+'</span>':'');
-  $('sAvisos').textContent=n===1?'Un mensaje por mandar':n?n+' mensajes por mandar':'Nada por mandar';
-  $('opAvisos').classList.toggle('hay',n>0);
-}
+function pintarFirmar(n){numero('nFirmar','opFirmar',n,n===1?'Por firmar: una clienta espera para firmar':n?'Por firmar: '+n+' clientas esperan para firmar':'Por firmar: nadie espera firma');}
+function pintarCobrar(n){numero('nCobrar','opCobrar',n,n===1?'Por cobrar: una nota pendiente':n?'Por cobrar: '+n+' notas pendientes':'Por cobrar: nada pendiente');}
+function pintarAvisos(n){numero('nAvisos','opAvisos',n,n===1?'Avisos: un mensaje por mandar':n?'Avisos: '+n+' mensajes por mandar':'Avisos: nada por mandar');}
 function pintarPedidos(p){
-  if(!$('tPedidos'))return;const n=p.n||0,l=p.l||0;
-  $('tPedidos').innerHTML='Pedidos'+(n?'<span class="cuenta">'+n+'</span>':'');
+  const n=p.n||0,l=p.l||0;
+  $('cPedidos').textContent=n||'';
   $('sPedidos').textContent=!n?'Nada pendiente':l?(l===1?'Uno ya llegó: avísale':l+' ya llegaron: avísales')+(n>l?' · '+(n-l)+' más abiertos':''):n===1?'Un pedido por llegar o entregar':n+' pedidos por llegar o entregar';
-  $('opPedidos').classList.toggle('hay',l>0);
 }
 function pintarCitas(c){
-  if(!$('tCitas')||!c)return;const h=c.hoy||0,m=c.man||0;
-  $('tCitas').innerHTML='Agenda'+(h?'<span class="cuenta">'+h+'</span>':'');
+  if(!c)return;const h=c.hoy||0,m=c.man||0;
+  numero('nCitas','opCitas',h,h===1?'Una cita hoy':h?h+' citas hoy':'Sin citas hoy');
+  $('cCitas').textContent=h||'';
   $('sCitas').textContent=(h?(h===1?'Una cita hoy':h+' citas hoy'):'Sin citas hoy')+' · '+(m?(m===1?'una mañana':m+' mañana'):'nada mañana');
-  $('opCitas').classList.toggle('hay',h>0);
 }
 function pintarTareas(c){
-  if(!$('tTareas')||!c)return;const h=c.hoy||0,v=c.vencidas||0,r=c.revisar||0,p=[];
-  $('tTareas').innerHTML='Pendientes'+(h+v+r?'<span class="cuenta">'+(h+v+r)+'</span>':'');
+  if(!c)return;const h=c.hoy||0,v=c.vencidas||0,r=c.revisar||0,p=[];
+  $('cTareas').textContent=h+v+r||'';
   p.push(h?(h===1?'Una para hoy':h+' para hoy'):'Nada para hoy');if(v)p.push(v===1?'una vencida':v+' vencidas');if(r)p.push(r===1?'una por revisar':r+' por revisar');
   $('sTareas').textContent=p.join(' · ');
-  $('opTareas').classList.toggle('hay',h+v+r>0);
 }
 function recordar(k,n){const g=guardadas();g[k]=n;try{localStorage.setItem(CUENTAS,JSON.stringify(g));}catch(e){}}
 {const g=guardadas();if(g.f!==undefined)pintarFirmar(g.f);if(g.c!==undefined)pintarCobrar(g.c);if(g.a!==undefined)pintarAvisos(g.a);if(g.ped)pintarPedidos(g.ped);if(g.cit&&g.cit.f===hoyISO())pintarCitas(g.cit);}
@@ -170,7 +164,7 @@ async function contar(){
   if(puede('citas')||puede('agendar'))fetch(AS_URL,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({action:'consent_cit_semana',clave,desde:hoyISO(),dias:2}),redirect:'follow'}).then(r=>r.json()).then(j=>{if(!j.ok)return;
     const n=x=>x?x.citas.filter(c=>!['No vino','Cancelada'].includes(c.estado)).length:0,c={hoy:n(j.data.dias[0]),man:n(j.data.dias[1]),f:hoyISO()};pintarCitas(c);recordar('cit',c);}).catch(()=>{});
   // Tareas: la cuenta es de cada persona (no de todo el aparato); mientras llega la nueva, dice "Actualizando…"
-  if(puede('tareas')){const k='tar_'+s.id,g=guardadas()[k];if(g&&g.f===hoyISO())pintarTareas(g);else if($('sTareas'))$('sTareas').textContent='Actualizando…';
+  if(puede('tareas')){const k='tar_'+s.id,g=guardadas()[k];if(g&&g.f===hoyISO())pintarTareas(g);else $('sTareas').textContent='Actualizando…';
     api('consent_tar_resumen',clave).then(d=>{const c={hoy:d.hoy||0,vencidas:d.vencidas||0,revisar:d.revisar||0,f:hoyISO()};pintarTareas(c);recordar(k,c);}).catch(()=>{});}
   if(puede('nota'))try{
     const n=((await api('consent_por_cobrar',clave)).consentimientos||[]).length;
