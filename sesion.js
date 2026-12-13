@@ -13,7 +13,7 @@
   var yo = document.currentScript, PAG = (yo && yo.getAttribute('data-pagina')) || 'inicio';
   var INICIO = PAG === 'consentimiento' || PAG === 'nota' ? '../' : './';
   // Qué módulo pide cada página ('*' = todos; 'dueno' = solo dueños)
-  var PAGINAS = { inicio: '*', ayuda: '*', consentimiento: 'consentimiento', fichas: 'fichas', nota: 'nota', panel: 'panel', clientas: 'clientas', config: 'config', perfiles: 'dueno', avisos: 'avisos', ligar: 'dueno', precios: 'precios catalogo pedidos', catalogo: 'catalogo', pedidos: 'pedidos', bazar: 'pedidos precios catalogo', citas: 'citas agendar', tareas: 'tareas' };
+  var PAGINAS = { inicio: '*', ayuda: '*', consentimiento: 'consentimiento', fichas: 'fichas', nota: 'nota', panel: 'panel', clientas: 'clientas', config: 'config', perfiles: 'dueno', avisos: 'avisos', ligar: 'dueno', precios: 'precios catalogo pedidos', catalogo: 'catalogo', pedidos: 'pedidos', bazar: 'pedidos precios catalogo', citas: 'citas agendar', tareas: 'tareas', finanzas: 'finanzas' };
   var HORA = 60 * 60 * 1000, LIMITE = { ipad: 8 * HORA, otro: 48 * HORA };
   var K = { clave: 'yp_pink_clave', sesion: 'yp_sesion', act: 'yp_actividad' };
   // Sin la clave del aparato, las páginas usan esta marca: el servidor deja pasar con la sesión con PIN (Pink.gs pinkCheckClave)
@@ -53,10 +53,16 @@
   }
   try { if (leerSesion() && !ls.get(K.clave)) ls.set(K.clave, CON_SESION); } catch (e) {}
   var limiteDe = function (s) { return s && s.clave_rol === 'ipad' ? LIMITE.ipad : LIMITE.otro; };
+  // Módulos por persona (12/12, Luis): ni un Dueño los ve solo por serlo; los tiene que tener en su perfil (lo revisa también el servidor)
+  var PERSONALES = ['finanzas'];
   function puede(s, lista) {
     if (!s) return false;
+    var l = String(lista || '').split(/\s+/).filter(Boolean);
+    if (l.some(function (m) { return PERSONALES.indexOf(m) >= 0 && (s.modulos || []).indexOf(m) >= 0; })) return true;
+    l = l.filter(function (m) { return PERSONALES.indexOf(m) < 0; });
+    if (!l.length) return false;
     if (s.clave_rol === 'dueno') return true;
-    return String(lista || '').split(/\s+/).some(function (m) { return m === '*' || (m !== 'dueno' && s.modulos.indexOf(m) >= 0); });
+    return l.some(function (m) { return m === '*' || (m !== 'dueno' && s.modulos.indexOf(m) >= 0); });
   }
 
   // ── Toda petición al Apps Script lleva la sesión ─────────────────────

@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script src="sesion.js" data-pagina="finanzas"></script>
+<title>Finanzas · Yiyi Pash</title><link rel="icon" type="image/png" sizes="32x32" href="https://yiyipash.com/team/icono-32.png"><link rel="icon" type="image/png" sizes="192x192" href="https://yiyipash.com/team/icono-192.png"><link rel="apple-touch-icon" href="https://yiyipash.com/team/icono-180.png">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Titan+One&display=swap">
+<style>
+/* Finanzas (Luis, 12/12/2026): cuánto entró por forma de pago. Solo lee las notas. Misma marca que el Panel de notas. */
+:root{
+  --bg:#ffe1ee; --surface:#ffffff; --fg:#3b1f2e; --mu:#7d5468; --line:#f8c4dc;
+  --accent:#d6347f; --accent2:#ff74af; --on-accent:#ffffff; --bad:#c0262d; --bad-bg:#fde8e8;
+  --font:'Montserrat',system-ui,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font);font-size:15px;line-height:1.45;
+  padding:14px max(16px,env(safe-area-inset-right,0px)) 40px max(16px,env(safe-area-inset-left,0px))}
+.app{max-width:640px;margin:0 auto;display:grid;gap:12px}
+.logo{height:42px;width:auto;display:block}
+h1{font-family:var(--font);font-weight:700;font-size:23px;line-height:1.2;color:var(--k-b82a6c,#b82a6c);margin:0;letter-spacing:-.2px}
+h2{font-size:15px;margin:0}
+.sub{margin:-6px 0 0;font-size:13px;color:var(--mu)}
+.card{background:var(--surface);border:1.5px solid var(--line);border-radius:16px;padding:14px;display:grid;gap:10px;min-width:0}
+.mu{font-size:13px;color:var(--mu)}
+label{display:grid;gap:4px;font-size:13px;font-weight:600}
+input,select{width:100%;font:inherit;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--surface,#fff);color:var(--fg)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1.5px solid var(--line);background:var(--surface,#fff);color:var(--fg);border-radius:999px;font:inherit;font-size:13.5px;font-weight:600;padding:7px 13px;cursor:pointer}
+.chip[aria-pressed="true"]{background:linear-gradient(135deg,var(--accent),var(--accent2));color:var(--on-accent);border-color:transparent}
+.chip:focus-visible,select:focus-visible,input:focus-visible,.btn:focus-visible{outline:3px solid var(--accent2);outline-offset:2px}
+.dos{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.btn{border:none;border-radius:999px;background:linear-gradient(135deg,var(--accent),var(--accent2));color:var(--on-accent);font-family:inherit;font-weight:700;font-size:14px;padding:10px 14px;cursor:pointer}
+.err{color:var(--bad);font-size:13px;margin:0}
+.periodo{font-weight:700;font-size:14px;color:var(--k-8a6414,#8a6414);margin:0}
+/* Lo que entró: dorado, como el Total del día */
+.oro{background:var(--k-fffaf0,#fffaf0);border:1.5px solid #ecd9a6;border-radius:16px;padding:14px;display:grid;gap:4px}
+.oro .grande{font-size:30px;font-weight:700;color:var(--k-8a6414,#8a6414);font-variant-numeric:tabular-nums;line-height:1.15}
+.formas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.forma{background:var(--surface);border:1.5px solid var(--line);border-radius:14px;padding:10px;display:grid;gap:2px;min-width:0}
+.forma b{font-size:12px;font-weight:700;color:var(--mu);overflow-wrap:anywhere}
+.forma .m{font-size:19px;font-weight:700;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.forma small{font-size:12px;color:var(--mu)}
+.barra{height:6px;border-radius:99px;background:var(--k-f3eaee,#f3eaee);overflow:hidden}
+.barra i{display:block;height:100%;background:var(--accent)}
+.f-ef .barra i{background:#1f8a5b}.f-tr .barra i{background:#2b72b8}.f-ta .barra i{background:#9a6a12}
+.otros{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.otros div{background:var(--surface);border:1.5px solid var(--line);border-radius:14px;padding:10px;min-width:0}
+.otros b{display:block;font-size:18px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.otros small{font-size:12px;color:var(--mu)}
+.aparte{display:grid;gap:4px;font-size:13.5px}
+.fila{display:flex;justify-content:space-between;gap:10px}
+.fila span:last-child{font-variant-numeric:tabular-nums;flex:none;font-weight:600}
+.tabla{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;width:100%;font-size:12.5px;font-variant-numeric:tabular-nums}
+th,td{padding:6px 3px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left;white-space:normal;padding-left:0}
+th:last-child,td:last-child{padding-right:0}
+td small{display:block;font-size:11px;color:var(--mu)}
+th{font-size:11.5px;text-transform:uppercase;letter-spacing:.4px;color:var(--mu);font-weight:700}
+tfoot td{font-weight:700;border-bottom:none}
+.nota{border-top:1px solid var(--line);padding-top:8px;display:flex;justify-content:space-between;gap:10px}
+.nota:first-child{border-top:none;padding-top:0}
+.nota b{display:block;font-size:14px}
+.nota small{display:block;font-size:12.5px;color:var(--mu)}
+.nota .der{text-align:right;flex:none;font-variant-numeric:tabular-nums}
+.nota .der b{font-size:15px}
+.nota.anul{opacity:.55}
+.pill{display:inline-block;font-size:11px;font-weight:700;padding:1px 7px;border-radius:99px;margin:2px 0 0 4px;background:var(--k-f3eaee,#f3eaee);color:var(--fg)}
+.pill.ef{background:var(--k-d8f2e6,#d8f2e6);color:var(--k-1f6b47,#1f6b47)}
+.pill.tr{background:var(--k-e0f4ef,#e3eefa);color:var(--k-1d4f80,#1d4f80)}
+.pill.ta{background:var(--k-f8eecd,#f8eecd);color:var(--k-7a5a0c,#7a5a0c)}
+.pill.no{background:var(--bad-bg);color:var(--bad)}
+.vacio{text-align:center;color:var(--mu);font-size:14px;margin:6px 0}
+</style>
+</head>
+<body>
+<div class="app">
+  <a class="yp-casita" href="./">⌂ Inicio</a>
+  <img class="logo" alt="Yiyi Pash" src="data:image/png;base64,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">
+  <h1>Finanzas</h1>
+  <p class="sub">Cuánto entró en efectivo, transferencia y tarjeta. Solo lee las notas; no cambia nada.</p>
+
+  <section class="card" aria-label="Filtros">
+    <div class="chips" id="atajos" role="group" aria-label="Periodo">
+      <button class="chip" type="button" data-p="hoy" aria-pressed="true">Hoy</button>
+      <button class="chip" type="button" data-p="ayer" aria-pressed="false">Ayer</button>
+      <button class="chip" type="button" data-p="semana" aria-pressed="false">Esta semana</button>
+      <button class="chip" type="button" data-p="mes" aria-pressed="false">Este mes</button>
+      <button class="chip" type="button" data-p="mespasado" aria-pressed="false">Mes pasado</button>
+      <button class="chip" type="button" data-p="rango" aria-pressed="false">De… a…</button>
+    </div>
+    <div class="dos" id="vRango" hidden>
+      <label for="desde">De<input type="date" id="desde"></label>
+      <label for="hasta">A<input type="date" id="hasta"></label>
+    </div>
+    <div class="dos">
+      <label for="lugar">Lugar<select id="lugar"><option value="">Todos los lugares</option></select></label>
+      <label for="elaboro">¿Quién hizo la nota?<select id="elaboro"><option value="">Todas</option></select></label>
+    </div>
+    <p class="err" id="eFiltro" hidden></p>
+  </section>
+
+  <p class="periodo" id="periodo" aria-live="polite"></p>
+  <p class="mu" id="estado" style="margin:0"></p>
+  <p class="err" id="eGeneral" hidden></p>
+
+  <div id="vDatos" class="app" style="gap:12px" hidden>
+    <section class="oro" aria-label="Lo que entró">
+      <span class="mu" style="font-weight:600">Entró en el periodo</span>
+      <span class="grande" id="tCobrado"></span>
+      <span class="mu" id="tNeto"></span>
+    </section>
+    <section class="formas" aria-label="Por forma de pago">
+      <div class="forma f-ef"><b>Efectivo</b><span class="m" id="tEf"></span><div class="barra"><i id="bEf"></i></div><small id="pEf"></small></div>
+      <div class="forma f-tr"><b>Transferencia</b><span class="m" id="tTr"></span><div class="barra"><i id="bTr"></i></div><small id="pTr"></small></div>
+      <div class="forma f-ta"><b>Tarjeta</b><span class="m" id="tTa"></span><div class="barra"><i id="bTa"></i></div><small id="pTa"></small></div>
+    </section>
+    <section class="otros" aria-label="Ventas">
+      <div><small>Total vendido</small><b id="tTotal"></b></div>
+      <div><small>Notas</small><b id="tNotas"></b></div>
+      <div><small>Ticket promedio</small><b id="tTicket"></b></div>
+    </section>
+    <section class="card aparte" id="cAparte" hidden></section>
+
+    <section class="card" id="cDias" hidden>
+      <h2>Por día</h2>
+      <div class="tabla" id="tDias"></div>
+    </section>
+    <section class="card" id="cLugares">
+      <h2>Por lugar</h2>
+      <div class="tabla" id="tLugares"></div>
+    </section>
+    <section class="card" id="cQuien" hidden>
+      <h2>Por quién hizo la nota</h2>
+      <div class="tabla" id="tQuien"></div>
+    </section>
+
+    <section class="card">
+      <h2 id="hNotas">Notas</h2>
+      <div class="chips" id="porForma" role="group" aria-label="Ver notas pagadas con">
+        <button class="chip" type="button" data-f="" aria-pressed="true">Todas</button>
+        <button class="chip" type="button" data-f="Efectivo" aria-pressed="false">Efectivo</button>
+        <button class="chip" type="button" data-f="Transferencia" aria-pressed="false">Transferencia</button>
+        <button class="chip" type="button" data-f="Tarjeta" aria-pressed="false">Tarjeta</button>
+      </div>
+      <div id="lNotas"></div>
+    </section>
+  </div>
+</div>
+<script>
+const AS_URL='https://script.google.com/macros/s/AKfycbwJhAO5anQhZ_tzZ7f6jSE133AxFzSLU2rXkVH1vdtH9SlkMlbnvdjbez3786HIEhAf/exec';
+const $=id=>document.getElementById(id);
+const leer=k=>{try{return localStorage.getItem(k)||'';}catch(e){return '';}};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const dinero=n=>'$'+Number(n||0).toLocaleString('es-MX',{minimumFractionDigits:0,maximumFractionDigits:2});
+const pct=(a,b)=>b?Math.round(a/b*100):0;
+async function api(action,data){
+  const res=await fetch(AS_URL,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(Object.assign({action,clave:leer('yp_pink_clave')},data||{})),redirect:'follow'});
+  const j=await res.json();
+  if(!j.ok)throw new Error(j.error||'Error del servidor');
+  return j.data;
+}
+function error(id,msg){$(id).textContent=msg||'';$(id).hidden=!msg;}
+
+// ── Fechas (hora del aparato, en México) ──
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const deIso=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d,12);};
+const DIAS=['dom','lun','mar','mié','jue','vie','sáb'],MESES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const diaCorto=s=>{const d=deIso(s);return DIAS[d.getDay()]+' '+d.getDate()+'/'+(d.getMonth()+1);};
+const diaLargo=s=>{const d=deIso(s);return ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'][d.getDay()]+' '+d.getDate()+' de '+MESES[d.getMonth()];};
+function periodo(p){
+  const h=new Date();h.setHours(12,0,0,0);
+  const menos=n=>{const d=new Date(h);d.setDate(d.getDate()-n);return d;};
+  if(p==='hoy')return [iso(h),iso(h)];
+  if(p==='ayer')return [iso(menos(1)),iso(menos(1))];
+  if(p==='semana')return [iso(menos((h.getDay()+6)%7)),iso(h)];          // de lunes a hoy
+  if(p==='mes')return [iso(new Date(h.getFullYear(),h.getMonth(),1,12)),iso(h)];
+  if(p==='mespasado')return [iso(new Date(h.getFullYear(),h.getMonth()-1,1,12)),iso(new Date(h.getFullYear(),h.getMonth(),0,12))];
+  return [$('desde').value||iso(h),$('hasta').value||$('desde').value||iso(h)];
+}
+function textoPeriodo(p,a,b){
+  const hoy=iso(new Date());
+  if(a===b)return (a===hoy?'Hoy, ':p==='ayer'?'Ayer, ':'')+diaLargo(a);
+  if(p==='mes'||p==='mespasado'){const d=deIso(a);return (p==='mes'?'Este mes: ':'Mes pasado: ')+MESES[d.getMonth()]+' '+d.getFullYear()+(p==='mes'?' (hasta hoy)':'');}
+  return (p==='semana'?'Esta semana: ':'')+'del '+diaLargo(a)+' al '+diaLargo(b);
+}
+
+// ── Estado en memoria (nada en la liga) ──
+let P='hoy',D=null,forma='',turno=0;
+async function cargar(){
+  const [a,b]=periodo(P),mio=++turno;
+  error('eGeneral','');error('eFiltro','');
+  if(P==='rango'&&$('desde').value&&$('hasta').value&&$('hasta').value<$('desde').value)return error('eFiltro','La fecha "A" es antes de la fecha "De".');
+  $('periodo').textContent=textoPeriodo(P,a,b);
+  $('estado').textContent='Sumando las notas…';
+  try{
+    const d=await api('consent_fin_resumen',{desde:a,hasta:b,lugar:$('lugar').value,elaboro:$('elaboro').value});
+    if(mio!==turno)return;
+    D=d;$('estado').textContent='';opciones(d.opciones);pintar();
+  }catch(x){if(mio!==turno)return;$('estado').textContent='';error('eGeneral',x.message);}
+}
+function opciones(o){
+  const poner=(sel,lista,todos)=>{const v=sel.value;sel.innerHTML='<option value="">'+todos+'</option>'+lista.map(x=>'<option value="'+esc(x)+'">'+esc(x)+'</option>').join('');
+    if(v&&!lista.includes(v))sel.insertAdjacentHTML('beforeend','<option value="'+esc(v)+'">'+esc(v)+'</option>');sel.value=v;};
+  poner($('lugar'),o.lugares||[],'Todos los lugares');poner($('elaboro'),o.elaboro||[],'Todas');
+}
+const sin$=n=>Number(n||0).toLocaleString('es-MX',{maximumFractionDigits:0});   // en las tablas, sin centavos para que quepan en el celular
+const fila3=(x,c1)=>'<tr><td>'+c1+'<small>'+x.notas+(x.notas===1?' nota':' notas')+'</small></td><td>'+sin$(x.efectivo)+'</td><td>'+sin$(x.transferencia)+'</td><td>'+sin$(x.tarjeta)+'</td><td><b>'+sin$(x.total)+'</b></td></tr>';
+const tabla=(filas,t,etq)=>'<table><thead><tr><th>'+etq+'</th><th>Efectivo</th><th>Transf.</th><th>Tarjeta</th><th>Vendido</th></tr></thead><tbody>'+filas+'</tbody>'
+  +'<tfoot>'+fila3(t,'Total')+'</tfoot></table>';
+function pintar(){
+  const d=D,t=d.tot;
+  $('vDatos').hidden=false;
+  $('tCobrado').textContent=dinero(t.cobrado);
+  $('tNeto').textContent=t.tarjeta?'Después de la comisión de la tarjeta: '+dinero(t.ingreso_real):'';
+  [['Ef','efectivo'],['Tr','transferencia'],['Ta','tarjeta']].forEach(([k,c])=>{$('t'+k).textContent=dinero(t[c]);$('b'+k).style.width=pct(t[c],t.cobrado)+'%';$('p'+k).textContent=pct(t[c],t.cobrado)+'%';});
+  if(t.tarjeta)$('pTa').textContent=pct(t.tarjeta,t.cobrado)+'% · quedan '+dinero(t.tarjeta_neta);
+  $('tTotal').textContent=dinero(t.total);$('tNotas').textContent=t.notas;$('tTicket').textContent=dinero(Math.round(t.ticket));
+  // Lo que no es dinero de ese día, aparte
+  const ap=[];
+  if(t.anticipo)ap.push(['Anticipos que ya se habían cobrado antes (cita o pedido). Están en el total vendido, no en lo que entró.',dinero(t.anticipo)]);
+  if(t.por_cobrar)ap.push(['Saldo que quedó sin pago registrado',dinero(t.por_cobrar)]);
+  if(t.puntos)ap.push(['Pagado con puntos del Pink Club (no es dinero)',t.puntos+' puntos']);
+  if(d.anuladas.notas)ap.push([(d.anuladas.notas===1?'1 nota anulada':d.anuladas.notas+' notas anuladas')+(d.anuladas.notas===1?' (no cuenta)':' (no cuentan)'),dinero(d.anuladas.total)]);
+  $('cAparte').hidden=!ap.length;
+  $('cAparte').innerHTML=ap.map(x=>'<div class="fila"><span>'+esc(x[0])+'</span><span>'+esc(x[1])+'</span></div>').join('');
+  $('cDias').hidden=d.dias.length<2;
+  $('tDias').innerHTML=tabla(d.dias.map(x=>fila3(x,esc(diaCorto(x.fecha)))).join(''),t,'Día');
+  $('tLugares').innerHTML=d.lugares.length?tabla(d.lugares.map(x=>fila3(x,esc(x.lugar))).join(''),t,'Lugar'):'<p class="vacio">Sin ventas en este periodo.</p>';
+  $('cQuien').hidden=d.quien.length<2;
+  $('tQuien').innerHTML=tabla(d.quien.map(x=>fila3(x,esc(x.elaboro))).join(''),t,'Quién');
+  pintarNotas();
+}
+function pintarNotas(){
+  const d=D,varios=d.desde!==d.hasta;
+  const L=d.notas.filter(n=>!forma||n.formas.includes(forma));
+  $('hNotas').textContent='Notas'+(L.length?' ('+L.length+')':'');
+  $('lNotas').innerHTML=L.length?L.map(n=>{
+    const pagos=[['Efectivo','ef',n.efectivo],['Transferencia','tr',n.transferencia],['Tarjeta','ta',n.tarjeta]].filter(p=>p[2])
+      .map(p=>'<span class="pill '+p[1]+'">'+p[0]+(n.formas.length>1?' '+esc(dinero(p[2])):'')+'</span>').join('');
+    const extra=(n.anticipo?'<span class="pill">Anticipo '+esc(dinero(n.anticipo))+'</span>':'')+(n.puntos?'<span class="pill">'+esc(n.puntos)+' pts</span>':'')
+      +(n.por_cobrar?'<span class="pill no">Sin pago '+esc(dinero(n.por_cobrar))+'</span>':'')+(n.anulada?'<span class="pill no">'+esc(n.estado)+'</span>':'');
+    return '<div class="nota'+(n.anulada?' anul':'')+'"><span><b>'+esc(n.nombre||'Sin nombre')+'</b><small>'+esc([n.id,(varios?diaCorto(n.fecha)+' ':'')+n.hora,n.lugar,n.elaboro].filter(x=>String(x).trim()).join(' · '))+'</small></span>'
+      +'<span class="der"><b>'+esc(dinero(n.total))+'</b><small>'+pagos+extra+'</small></span></div>';
+  }).join('')+(d.recortada?'<p class="mu">Se muestran las '+L.length+' más recientes. Elige un periodo más corto para verlas todas.</p>':'')
+  :'<p class="vacio">'+(forma?'Ninguna nota pagada con '+esc(forma.toLowerCase())+'.':'No hay notas en este periodo.')+'</p>';
+}
+
+$('atajos').onclick=e=>{
+  const b=e.target.closest('[data-p]');if(!b)return;
+  P=b.dataset.p;
+  $('atajos').querySelectorAll('[data-p]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+  $('vRango').hidden=P!=='rango';
+  if(P==='rango'){if(!$('desde').value){const [a,c]=periodo('mes');$('desde').value=a;$('hasta').value=c;}$('desde').focus();}
+  cargar();
+};
+$('desde').onchange=$('hasta').onchange=()=>{if(P==='rango')cargar();};
+$('lugar').onchange=$('elaboro').onchange=cargar;
+$('porForma').onclick=e=>{
+  const b=e.target.closest('[data-f]');if(!b||!D)return;
+  forma=b.dataset.f;$('porForma').querySelectorAll('[data-f]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));pintarNotas();
+};
+if(window.YP_SESION)cargar();else document.addEventListener('yp-sesion',cargar,{once:true});
+</script>
+</body>
+</html>
