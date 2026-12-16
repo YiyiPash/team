@@ -450,7 +450,7 @@ function pintarSemana(){
       segs.push(`<span class="${cls}"></span>`);
     }
     const l=libres(x).length;
-    return `<button class="sem" type="button" data-f="${x.fecha}"><span><b>${corto(x.fecha)}</b><small>${ver(x.atiende.desde)}–${ver(x.atiende.hasta)}</small></span><span><span class="barra">${segs.join('')}</span><span class="txt">${act.length} cita${act.length===1?'':'s'} · ${l} libre${l===1?'':'s'}${x.atiende.lugar?' · '+esc(x.atiende.lugar):''}</span></span></button>`;
+    return `<button class="sem" type="button" data-f="${x.fecha}"><span><b>${corto(x.fecha)}</b><small>${ver(x.atiende.desde)}–${ver(x.atiende.hasta)}</small></span><span><span class="barra">${segs.join('')}</span><span class="txt">${act.length} cita${act.length===1?'':'s'} · ${l} libre${l===1?'':'s'}${x.atiende.lugar?' · '+esc(x.atiende.lugar):''}</span><span class="sc">${act.slice().sort((a,b)=>aMin(a.hora)-aMin(b.hora)).map(c=>`<span class="${c.estado==='Por confirmar'||c.estado==='Falta anticipo'?'p':''}"><i>${ver(c.hora)}</i> ${esc(c.nombre)}</span>`).join('')}</span></span></button>`;
   }).join('');
 }
 function opcionesLugar(actual){

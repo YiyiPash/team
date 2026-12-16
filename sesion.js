@@ -384,6 +384,7 @@
   ];
   var LATERAL = !SIN_TEMA;
   if (LATERAL) document.documentElement.classList.add('yp-lateral');
+  document.documentElement.setAttribute('data-pag', PAG || '');   // para el acomodo ancho de estilo.css (16/12)
   var anchoLateral = function () { return LATERAL && window.matchMedia && matchMedia('(min-width:1000px)').matches; };
   try { matchMedia('(min-width:1000px)').addEventListener('change', function () { var s = leerSesion(); if (s && cajon) { cerrarMenu(); pintarMenu(s); } }); } catch (e) {}
   function cuentasMenu(s) {

@@ -57,3 +57,147 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent);
 a.btn{text-decoration:none}
 .cargando{background:rgba(245,245,247,.92)}
 .loading{background:var(--bg)}
+
+/* ══ Computadora (≥1000 px, donde sale el menú fijo) — Luis, 16/12/2026: aprovechar el ancho ══
+   Nada de esto aplica en el celular ni en el iPad parado. sesion.js pone la página en <html data-pag="…">.
+   .col agrupa tarjetas para ponerlas en columnas; en pantallas chicas no existe (display:contents). */
+.col{display:contents}
+@media (min-width:1000px){
+  html.yp-lateral body{padding-left:28px;padding-right:28px}
+  html.yp-lateral .app{max-width:1360px}
+  html.yp-lateral .app .app{max-width:none;width:100%;margin:0}
+  /* El logo y la casita ya están en el menú de la izquierda */
+  html.yp-lateral:not([data-pag="inicio"]) .logo,html.yp-lateral .yp-nav{display:none}
+  html.yp-lateral:not([data-pag="fichas"],[data-pag="config"]) body{padding-top:22px}
+  html.yp-lateral h1{font-size:27px}
+  /* Columnas: tantas como quepan, del mismo ancho */
+  html.yp-lateral :is(#lista,#notas,#res,#servicios,#tipos,#areasLista,#hor,#bajas){grid-template-columns:repeat(auto-fill,minmax(300px,1fr));align-items:start}
+  html.yp-lateral :is(#lista,#notas,#res,#bajas,#tipos,#areasLista)>:is(.vacio,.grupo,.dia,p){grid-column:1/-1}
+  /* Buscadores y botones principales: sin estirarse de lado a lado */
+  html.yp-lateral .app :is(input[type=search],.buscar>input){max-width:640px}
+  html.yp-lateral :is(#bNuevo,#bBuscar,#bPryNuevo,#bAreaNueva,#bCopiarSem,[data-abrir-idea]){width:auto;min-width:260px;justify-self:start}
+  html.yp-lateral .app>p.mu{max-width:90ch}
+  /* Ventanas: al centro, no pegadas abajo */
+  html.yp-lateral:is([data-pag="citas"],[data-pag="pedidos"],[data-pag="catalogo"],[data-pag="bazar"],[data-pag="precios"]) :is(.hoja,.ficha){align-items:center;padding:24px}
+  html.yp-lateral :is(.hoja,.ficha)>.in{border-radius:20px;max-width:620px;max-height:calc(100vh - 48px);padding:22px}
+
+  /* Inicio */
+  html.yp-lateral[data-pag="inicio"] .app{max-width:1120px}
+  html.yp-lateral[data-pag="inicio"] .ini-top{display:none}
+  html.yp-lateral[data-pag="inicio"] .ini-num{gap:14px}
+  html.yp-lateral[data-pag="inicio"] .num{min-height:104px;padding:18px 20px}
+  html.yp-lateral[data-pag="inicio"] .num b{font-size:34px}
+  html.yp-lateral[data-pag="inicio"] .num span{font-size:14px}
+  html.yp-lateral[data-pag="inicio"] .ini-lista{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px;background:none;border:none;box-shadow:none;overflow:visible}
+  html.yp-lateral[data-pag="inicio"] .ini-lista h2{grid-column:1/-1;padding:6px 2px 0;font-size:17px}
+  html.yp-lateral[data-pag="inicio"] .ini-lista .fila{background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--sombra);min-height:78px}
+
+  /* Citas */
+  html.yp-lateral[data-pag="citas"] body>.app{grid-template-columns:auto minmax(0,1fr);align-items:center}
+  html.yp-lateral[data-pag="citas"] body>.app>*{grid-column:1/-1}
+  html.yp-lateral[data-pag="citas"] body>.app>.tabs{grid-column:1;padding:0}
+  html.yp-lateral[data-pag="citas"] body>.app>.nav{grid-column:2;justify-self:end;width:340px;max-width:100%}
+  html.yp-lateral[data-pag="citas"] .dias .dia{flex:1}
+  html.yp-lateral[data-pag="citas"] #vDia{grid-template-columns:minmax(0,1fr) 420px;align-items:center}
+  html.yp-lateral[data-pag="citas"] #vDia>*{grid-column:1/-1}
+  html.yp-lateral[data-pag="citas"] #vDia>#resumen{grid-column:1}
+  html.yp-lateral[data-pag="citas"] #vDia>#accDia{grid-column:2}
+  /* La lista del día baja por la primera columna y sigue en la segunda, en orden de hora */
+  html.yp-lateral[data-pag="citas"] #lista{display:block;columns:310px 3;column-gap:14px}
+  html.yp-lateral[data-pag="citas"] #lista:has(.vacio){columns:1}
+  html.yp-lateral[data-pag="citas"] #lista>*{break-inside:avoid;margin-bottom:6px}
+  html.yp-lateral[data-pag="citas"] .semana{grid-template-columns:repeat(2,minmax(0,1fr))}
+  html.yp-lateral[data-pag="citas"] .sem{grid-template-columns:90px minmax(0,1fr);align-items:start}
+  html.yp-lateral[data-pag="citas"] .sem .sc{display:grid;gap:3px;margin-top:8px;font-size:13px}
+  html.yp-lateral[data-pag="citas"] .sem .sc>span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:var(--c2);border-radius:7px;padding:3px 7px}
+  html.yp-lateral[data-pag="citas"] .sem .sc>span.p{background:var(--warn2);color:var(--warn)}
+  html.yp-lateral[data-pag="citas"] .sem .sc i{font-style:normal;font-weight:700;font-variant-numeric:tabular-nums}
+  html.yp-lateral[data-pag="citas"] #hor{grid-template-columns:repeat(auto-fill,minmax(min(100%,440px),1fr))}
+  html.yp-lateral[data-pag="citas"] .tot{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+  html.yp-lateral[data-pag="citas"] .tot .st{grid-column:auto!important;align-content:start}
+  html.yp-lateral[data-pag="citas"] .tot .st b{font-size:24px}
+  html.yp-lateral[data-pag="citas"] .cal{gap:8px}
+  html.yp-lateral[data-pag="citas"] .mc{min-height:clamp(72px,calc((100vh - 360px)/6),118px);padding:7px 6px 11px}
+  html.yp-lateral[data-pag="citas"] .mc b{font-size:17px}
+  html.yp-lateral[data-pag="citas"] .mc :is(.n,.p,.a){font-size:12.5px}
+
+  /* Finanzas: totales arriba; abajo, las tablas a la izquierda y las notas a la derecha */
+  html.yp-lateral[data-pag="finanzas"] #vDatos{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
+  html.yp-lateral[data-pag="finanzas"] .oro{grid-column:1;grid-row:1/span 2;align-self:stretch;align-content:center;padding:18px 20px}
+  html.yp-lateral[data-pag="finanzas"] .oro .grande{font-size:40px}
+  html.yp-lateral[data-pag="finanzas"] :is(.formas,.otros){grid-column:2}
+  html.yp-lateral[data-pag="finanzas"] table{font-size:13.5px}
+
+  /* Por columnas: izquierda y derecha, cada una con sus tarjetas */
+  html.yp-lateral .col{display:grid;gap:12px;align-content:start;min-width:0}
+  html.yp-lateral:is([data-pag="panel"],[data-pag="clientas"]) :is(#vNota,#vClienta){grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
+  html.yp-lateral:is([data-pag="panel"],[data-pag="clientas"]) :is(#vNota,#vClienta)>:is(.ok,#vNota>#historial){grid-column:1/-1}
+  html.yp-lateral[data-pag="panel"] #vAviso{max-width:640px}
+
+  /* Pedidos, avisos, ligar, bazar, precios */
+  html.yp-lateral[data-pag="pedidos"] .tabs{flex-wrap:wrap}
+  html.yp-lateral[data-pag="ligar"] #lista{grid-template-columns:repeat(auto-fill,minmax(320px,1fr))!important}
+  html.yp-lateral[data-pag="bazar"] .galeria{grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
+  html.yp-lateral[data-pag="pedidos"] .ped small span{display:inline;font-size:inherit}
+  /* Precios: la lista baja por columnas, como una lista de precios impresa */
+  html.yp-lateral[data-pag="precios"] .buscar{top:0}
+  html.yp-lateral[data-pag="precios"] #lista{display:block;columns:300px 3;column-gap:16px}
+  html.yp-lateral[data-pag="precios"] #lista:has(>.vacio){columns:1}
+  html.yp-lateral[data-pag="precios"] #lista>*{break-inside:avoid;margin:0 0 8px}
+  html.yp-lateral[data-pag="precios"] #lista>.grupo{break-after:avoid;padding-top:8px}
+
+  /* Configuración: la lista a la izquierda y el formulario a la derecha */
+  html.yp-lateral[data-pag="config"] body{padding-top:14px}
+  html.yp-lateral[data-pag="config"] :is(#p-equipo,#p-accesos){grid-template-columns:minmax(0,3fr) minmax(0,2fr);align-items:start;gap:14px!important}
+  html.yp-lateral[data-pag="config"] :is(#p-equipo,#p-accesos)>p{grid-column:1/-1}
+  html.yp-lateral[data-pag="config"] :is(#p-lugares,#p-mensajes)>.card{max-width:760px}
+
+  /* Ayuda es para leer: renglones de largo cómodo */
+  html.yp-lateral[data-pag="ayuda"] .app{max-width:820px}
+
+  /* Fichas del día y expediente */
+  html.yp-lateral[data-pag="fichas"] header{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px 20px;padding-top:20px}
+  html.yp-lateral[data-pag="fichas"] header>*{grid-column:1/-1;margin-top:0;margin-bottom:0}
+  html.yp-lateral[data-pag="fichas"] header>.buscar{max-width:640px}
+  html.yp-lateral[data-pag="fichas"] header>.dia{justify-self:start}
+  html.yp-lateral[data-pag="fichas"] header>.dia b{min-width:220px}
+  html.yp-lateral[data-pag="fichas"] header>:is(.chips,.estado):empty{display:none}
+  html.yp-lateral[data-pag="fichas"] #lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:14px;align-items:stretch;margin-top:6px}
+  html.yp-lateral[data-pag="fichas"] #lista>.card{margin-top:0}
+  html.yp-lateral[data-pag="fichas"] #lista>.card>.pie{margin-top:auto}
+  html.yp-lateral[data-pag="fichas"] .recientes{grid-template-columns:repeat(auto-fill,minmax(330px,1fr))}
+  html.yp-lateral[data-pag="fichas"] .recientes h2{grid-column:1/-1}
+  html.yp-lateral[data-pag="fichas"] .panel{padding-left:28px;padding-right:28px}
+  html.yp-lateral[data-pag="fichas"] #expCont:has(>.col){display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:24px;align-items:start}
+  html.yp-lateral[data-pag="fichas"] #expCont>.col{display:block}
+  html.yp-lateral[data-pag="fichas"] #expCont>.col+.col>.sec2:first-child{margin-top:12px}
+  html.yp-lateral[data-pag="fichas"] .panel>.app>.card{max-width:760px}
+
+  /* Tareas: cada grupo (Vencidas, Hoy, Esta semana…) es una columna */
+  html.yp-lateral[data-pag="tareas"] #vista{display:flex;flex-wrap:wrap;align-items:flex-start;gap:16px}
+  html.yp-lateral[data-pag="tareas"] #vista>*{flex:1 1 100%;min-width:0}
+  html.yp-lateral[data-pag="tareas"] #vista>.grupo{flex:1 1 340px;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));align-items:start}
+  html.yp-lateral[data-pag="tareas"] #vista>.grupo>h3{grid-column:1/-1}
+  html.yp-lateral[data-pag="tareas"] #vista>:is(.pry,.idea){flex:0 1 calc((100% - 32px)/3);min-width:320px}
+  html.yp-lateral[data-pag="tareas"] #vista>:is(#bPryNuevo,[data-abrir-idea]){flex:0 0 260px;margin-right:calc(100% - 260px)}
+  html.yp-lateral[data-pag="tareas"] #vista>.card{flex:1 1 310px}
+  html.yp-lateral[data-pag="tareas"] #vista>form.card{flex:1 1 100%}
+  html.yp-lateral[data-pag="tareas"] #vista>.card:has(>.idea){flex:1 1 100%;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr))}
+  html.yp-lateral[data-pag="tareas"] #vista>.card:has(>.idea)>h3{grid-column:1/-1}
+  html.yp-lateral[data-pag="tareas"] .dias .dia{flex:1;max-width:140px}
+  html.yp-lateral[data-pag="tareas"] .tablero{gap:12px}
+  html.yp-lateral[data-pag="tareas"] .colu>*{min-width:0;max-width:100%}
+  html.yp-lateral[data-pag="tareas"] .tj span{max-width:100%;white-space:normal}
+  html.yp-lateral[data-pag="tareas"] body{padding-bottom:96px}
+}
+/* Semana como calendario: una columna por día */
+@media (min-width:1300px){
+  html.yp-lateral[data-pag="citas"] .semana{grid-template-columns:repeat(7,minmax(0,1fr));align-items:stretch}
+  html.yp-lateral[data-pag="citas"] .sem{grid-template-columns:minmax(0,1fr);align-content:start;gap:8px;padding:12px 10px}
+  html.yp-lateral[data-pag="finanzas"] body>.app>.card{grid-template-columns:auto minmax(0,1fr);align-items:end;column-gap:24px}
+  html.yp-lateral[data-pag="finanzas"] body>.app>.card>:is(#vRango,.err){grid-column:1/-1}
+  html.yp-lateral[data-pag="fichas"] header>.buscar{grid-column:1}
+  html.yp-lateral[data-pag="fichas"] header>.dia{grid-column:2}
+  html.yp-lateral[data-pag="tareas"] .colu{padding:12px}
+}
+.sem .sc{display:none}

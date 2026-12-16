@@ -184,6 +184,8 @@
 .vn-aviso{background:#fef3c7;color:#92400e;border-radius:12px;padding:10px 12px;font-size:13.5px;display:grid;gap:3px;}
 #cobrar-overlay{display:none;position:fixed;inset:0;background:rgba(253,242,248,.98);z-index:500;padding:16px;overflow-y:auto;}
 .cobrar-wrap{width:100%;max-width:560px;margin:0 auto;display:grid;gap:10px;}
+.cobrar-par{display:contents;}
+@media (min-width:1000px){#cobrar-overlay>.cobrar-wrap,#cobrar-lista{max-width:1200px;}#cobrar-overlay>.cobrar-wrap{grid-template-columns:minmax(0,1fr);}#cobrar-lista{grid-template-columns:repeat(auto-fill,minmax(300px,1fr));align-items:start;}#cobrar-lista>p{grid-column:1/-1;}.cobrar-par{display:grid;gap:10px;}}
 .cobrar-top{display:flex;justify-content:space-between;align-items:center;gap:10px;}
 .cobrar-top h2{margin:0;font-size:18px;color:var(--p);}
 .cobrar-item{display:block;width:100%;text-align:left;background:#fff;border:1px solid var(--pb);border-radius:12px;padding:12px 14px;font-family:"Plus Jakarta Sans",system-ui,sans-serif;color:var(--tx);cursor:pointer;}
@@ -765,8 +767,8 @@ async function abrirPorCobrar(){
     const cuando=(c.fecha===iso?'Hoy':c.fecha.split('-').reverse().join('/'))+(c.hora?' '+c.hora:'');
     const pills=(c.estado_firma==='Por firmar'?'<span class="cb-pill warn">🖊️ Sin firmar</span>':'')
       +(c.prenota?`<span class="cb-pill ok">✔ Prenota de ${esc(c.prenota.hizo||'—')}${c.prenota.hora?' · '+esc(c.prenota.hora):''}${c.prenota.total?' · $'+fmtN(c.prenota.total):''}</span>`:'');
-    return `<button class="cobrar-item" type="button" onclick="elegirPorCobrar(${i})"><b>${esc(c.apodo||c.nombre)}</b>${zonas?`<span>${esc(zonas)}</span>`:''}<span>${esc([cuando,c.lugar,c.atendio?'atendió '+c.atendio:''].filter(Boolean).join(' · '))}</span>${pills}</button>`
-      +((c.prenota||puedeLigar(c))?`<div class="cobrar-acc">${puedeLigar(c)?`<button type="button" class="liga" onclick="ligarDesdeCobrar(${i})">✔ Ya se cobró: ligar con su nota</button>`:''}${c.prenota?`<button type="button" onclick="descartarPrenota(${i})">Descartar prenota</button>`:''}</div>`:'');
+    return `<div class="cobrar-par"><button class="cobrar-item" type="button" onclick="elegirPorCobrar(${i})"><b>${esc(c.apodo||c.nombre)}</b>${zonas?`<span>${esc(zonas)}</span>`:''}<span>${esc([cuando,c.lugar,c.atendio?'atendió '+c.atendio:''].filter(Boolean).join(' · '))}</span>${pills}</button>`
+      +((c.prenota||puedeLigar(c))?`<div class="cobrar-acc">${puedeLigar(c)?`<button type="button" class="liga" onclick="ligarDesdeCobrar(${i})">✔ Ya se cobró: ligar con su nota</button>`:''}${c.prenota?`<button type="button" onclick="descartarPrenota(${i})">Descartar prenota</button>`:''}</div>`:'')+'</div>';
   }).join('');
 }
 // Las notas sin registrar se guardan en esta pestaña (avance): se puede ir al Inicio y regresar sin perderlas

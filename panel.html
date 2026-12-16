@@ -76,6 +76,7 @@ select{width:100%;font:inherit;padding:10px 12px;border:1.5px solid var(--line);
 
   <section id="vNota" class="lista" hidden>
     <p class="ok" id="aviso" hidden></p>
+    <div class="col">
     <div class="card" id="resumen"></div>
     <section class="card" id="cClienta">
       <h2>Clienta</h2>
@@ -98,6 +99,8 @@ select{width:100%;font:inherit;padding:10px 12px;border:1.5px solid var(--line);
       <div id="vLigarCons" class="lista" hidden></div>
       <p class="err" id="eLiga" hidden></p>
     </section>
+    </div>
+    <div class="col">
     <form class="card" id="fCorregir">
       <h2>Corregir</h2>
       <label for="nombre">Nombre<input id="nombre" autocomplete="off"></label>
@@ -126,6 +129,7 @@ select{width:100%;font:inherit;padding:10px 12px;border:1.5px solid var(--line);
       <p class="err" id="eAnular" hidden></p>
       <button class="btn mal" type="submit" id="bAnular">Anular nota</button>
     </form>
+    </div>
     <div class="card" id="historial" hidden></div>
   </section>
 </div>
