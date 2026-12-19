@@ -410,10 +410,10 @@ $('porForma').onclick=e=>{
   forma=b.dataset.f;$('porForma').querySelectorAll('[data-f]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));pintarNotas();
 };
 
-// ══ Pestañas: "Por forma de pago" (lo de antes) y "Panel" (18/12/2026). Se recuerda la última que se usó. ══
-let TAB=leer('yp_fin_tab')==='panel'?'panel':'pagos',cargado={pagos:false,panel:false};
+// ══ Pestañas: "Por forma de pago" (lo de antes) y "Panel" (18/12/2026). El menú ☰ liga a finanzas.html y a finanzas.html#panel. ══
+let TAB=location.hash==='#panel'?'panel':'pagos',cargado={pagos:false,panel:false};
 function verTab(t){
-  TAB=t;try{localStorage.setItem('yp_fin_tab',t);}catch(e){}
+  TAB=t;try{history.replaceState(null,'',location.pathname+location.search+(t==='panel'?'#panel':''));}catch(e){}
   document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===t)));
   document.querySelectorAll('.t-pagos').forEach(x=>{x.hidden=t!=='pagos'||(x.id==='vDatos'&&!D)||(x.id==='eGeneral'&&!x.textContent)||(x.id==='vRango'&&P!=='rango');});
   $('vPanel').hidden=t!=='panel';
@@ -554,6 +554,7 @@ $('pMes').onchange=()=>{if(!$('pMes').value)return;PP='elegido';pMarcar(null);$(
 $('pDesde').onchange=$('pHasta').onchange=()=>{if(PP==='rango')pCargar();};
 $('pLugar').onchange=pCargar;
 function iniciar(){verTab(TAB);}
+window.addEventListener('hashchange',()=>{const t=location.hash==='#panel'?'panel':'pagos';if(t!==TAB)verTab(t);});
 if(window.YP_SESION)iniciar();else document.addEventListener('yp-sesion',iniciar,{once:true});
 </script>
 </body>

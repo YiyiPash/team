@@ -368,6 +368,7 @@
     junta: '<circle cx="8" cy="9" r="3"/><circle cx="16" cy="9" r="3"/><path d="M2 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5M14 14.6c.6-.1 1.3-.1 2-.1 3.3 0 6 2.2 6 5.5"/>',
     dinero: '<rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.8"/><path d="M6 9.5v5M18 9.5v5"/>',
     conf: '<path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/>',
+    grafica: '<path d="M4 20V11M10 20V5M16 20v-8M3 20h18"/>',
     book: '<path d="M4 5a2 2 0 012-2h13v16H6a2 2 0 00-2 2z"/><path d="M4 19V5M8 7h7"/>', right: '<path d="M9 6l6 6-6 6"/>', salir: '<path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/>',
   };
   var ico = function (n) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + IC[n] + '</svg>'; };
@@ -379,7 +380,7 @@
     ['Clientas', 'users', [['Expediente', 'fichas.html#buscar', 'fichas', 'search', '', 'fichas'], ['Datos y Pink Club', 'clientas.html', 'clientas', 'users', '', 'clientas'], ['Avisos por WhatsApp', 'avisos.html', 'avisos', 'msg', 'a', 'avisos'], ['Notas por ligar', 'ligar.html', 'dueno', 'link', '', 'ligar']]],
     ['Agenda', 'cal', [['Citas', 'citas.html', 'citas agendar', 'cal', 'cit', 'citas']]],
     ['Equipo', 'task', [['Tareas', 'tareas.html', 'tareas', 'task', 'tar', 'tareas'], ['Junta', 'tareas.html#junta', 'dueno', 'junta', '', 'tareas']]],
-    ['Finanzas', 'dinero', [['Ventas por forma de pago', 'finanzas.html', 'finanzas', 'dinero', '', 'finanzas']]],
+    ['Finanzas', 'dinero', [['Ventas por forma de pago', 'finanzas.html', 'finanzas', 'dinero', '', 'finanzas'], ['Panel: ventas y gastos', 'finanzas.html#panel', 'finanzas', 'grafica', '', 'finanzas']]],   // Panel: 18/12
     ['Configuración', 'conf', [['Configuración', 'config.html', 'config dueno', 'conf', '', 'config'], ['Notas anteriores', 'panel.html?ver=anteriores', 'dueno', 'hist', '', 'panel'], ['Manual y reglamento', 'ayuda.html', '*', 'book', '', 'ayuda']]],
   ];
   var LATERAL = !SIN_TEMA;
