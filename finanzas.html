@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script>if(location.hash==='#panel')location.replace('tablero.html');</script>   <!-- 18/12: el Panel se cambió a tablero.html -->
 <script src="sesion.js" data-pagina="finanzas"></script>
 <title>Finanzas · Yiyi Pash</title><link rel="icon" type="image/png" sizes="32x32" href="https://yiyipash.com/team/icono-32.png"><link rel="icon" type="image/png" sizes="192x192" href="https://yiyipash.com/team/icono-192.png"><link rel="apple-touch-icon" href="https://yiyipash.com/team/icono-180.png">
 <meta name="robots" content="noindex">
@@ -75,72 +76,6 @@ tfoot td{font-weight:700;border-bottom:none}
 .pill.ta{background:var(--k-f8eecd,#f8eecd);color:var(--k-7a5a0c,#7a5a0c)}
 .pill.no{background:var(--bad-bg);color:var(--bad)}
 .vacio{text-align:center;color:var(--mu);font-size:14px;margin:6px 0}
-
-/* ══ Pestañas y Panel (Luis, 18/12/2026): ventas contra gastos de Finanzas manual ══ */
-.tabs{display:flex;gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:4px}
-.tab{flex:1;border:none;background:none;color:var(--mu);font:inherit;font-weight:700;font-size:14px;padding:9px 10px;border-radius:10px;cursor:pointer}
-.tab[aria-selected="true"]{background:var(--accent);color:var(--on-accent)}
-.tab:focus-visible{outline:3px solid var(--accent2);outline-offset:2px}
-.pn{--v1:#257de0;--v2:#f47230;--grid:#e4e4e7;display:grid;gap:12px;min-width:0}
-:root.yp-ciruela .pn{--v1:#338ced;--v2:#e76624;--grid:#3f3f46}
-.pn .kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.pn .kpi{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 12px;display:grid;gap:2px;min-width:0}
-.pn .kpi small{font-size:12px;color:var(--mu);font-weight:600}
-.pn .kpi b{font-size:18px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;line-height:1.2}
-.pn .kpi i{font-style:normal;font-size:12px;color:var(--mu)}
-.pn .kpi .cuadro{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:baseline}
-.pn .mat .grande{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.15}
-.pn .medidor{height:10px;border-radius:99px;background:var(--line);overflow:hidden}
-.pn .medidor i{display:block;height:100%;background:var(--v2);border-radius:99px}
-.pn .nota-mu{font-size:12.5px;color:var(--mu);margin:0}
-.pn h2{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
-.pn h2 small{font-size:12px;font-weight:600;color:var(--mu)}
-.pn .aprox{font-size:11px;font-weight:700;background:var(--soft,#fce7f1);color:var(--accent);border-radius:99px;padding:2px 8px}
-.leyenda{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--mu)}
-.leyenda span{display:inline-flex;align-items:center;gap:6px}
-.leyenda i{width:10px;height:10px;border-radius:3px;display:inline-block}
-.graf{position:relative;min-width:0}
-.graf svg{display:block;width:100%;height:auto;overflow:visible}
-.graf text{font-family:inherit;font-size:11px;fill:var(--mu)}
-.graf .gl{stroke:var(--grid);stroke-width:1}
-.graf .hit{fill:transparent;cursor:pointer}
-.graf .hit:hover,.graf .hit.on{fill:color-mix(in srgb,var(--fg) 6%,transparent)}
-.tip{position:absolute;z-index:3;pointer-events:none;background:var(--surface);color:var(--fg);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:12.5px;box-shadow:0 6px 18px rgba(0,0,0,.12);min-width:150px;font-variant-numeric:tabular-nums}
-.tip b{display:block;margin-bottom:3px}
-.tip .fila i{width:9px;height:9px;border-radius:2px;display:inline-block;margin-right:6px}
-.linkbtn{border:none;background:none;color:var(--accent);font:inherit;font-size:13px;font-weight:700;padding:0;cursor:pointer;justify-self:start}
-.barras{display:grid;gap:9px}
-.br{display:grid;gap:3px}
-.br .top{display:flex;justify-content:space-between;gap:10px;font-size:13.5px}
-.br .top span:last-child{font-variant-numeric:tabular-nums;font-weight:700;flex:none}
-.br .top small{color:var(--mu);font-weight:600}
-.br .pista{height:8px;border-radius:99px;background:color-mix(in srgb,var(--line) 60%,transparent);overflow:hidden}
-.br .pista i{display:block;height:100%;border-radius:99px;background:var(--v1);min-width:2px}
-.br.g .pista i{background:var(--v2)}
-.br .sub{font-size:12px;color:var(--mu)}
-.br.neg .pista i{background:var(--mu)}
-.pn table td.neg{color:var(--bad)}
-.pn tr.baz td:first-child b{color:var(--accent)}
-.gasto{display:flex;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding-top:7px;font-size:13px}
-.gasto:first-child{border-top:none;padding-top:0}
-.gasto small{display:block;color:var(--mu);font-size:12px}
-.gasto .der{text-align:right;flex:none;font-variant-numeric:tabular-nums;font-weight:700}
-.gasto.ap{opacity:.7}
-.sel-mes{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-@media (min-width:520px){.pn .kpi b{font-size:21px}.pn .mat .grande{font-size:26px}}
-@media (min-width:1000px){
-  html.yp-lateral .pn{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:14px}
-  html.yp-lateral .pn>:is(.ancho,.kpis,#pFiltros,#pEstado,#pError,#pPeriodo){grid-column:1/-1}
-  html.yp-lateral .pn .kpis{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
-  html.yp-lateral .pn .kpi{padding:16px 18px}
-  html.yp-lateral .pn .kpi b{font-size:30px}
-  html.yp-lateral .pn .sel-mes,html.yp-lateral .pn #pvRango{max-width:620px}
-  /* En computadora la gráfica va justo debajo de los totales; en el celular, después de "¿Cuánto se fue en material?" */
-  html.yp-lateral .pn>:is(#pFiltros,#pPeriodo,#pEstado,#pError,.kpis){order:-2}
-  html.yp-lateral .pn>#pSerie{order:-1}
-  html.yp-lateral .pn .mat .grande{font-size:26px}
-  html.yp-lateral .pn table{font-size:13.5px}
-}
 </style>
 <link rel="stylesheet" href="estilo.css">
 </head>
@@ -149,13 +84,9 @@ tfoot td{font-weight:700;border-bottom:none}
   <a class="yp-casita" href="./">⌂ Inicio</a>
   <img class="logo" alt="Yiyi Pash" src="data:image/png;base64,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">
   <h1>Finanzas</h1>
-  <p class="sub" id="subt">Cuánto entró en efectivo, transferencia y tarjeta. Solo lee las notas; no cambia nada.</p>
-  <div class="tabs" role="tablist" aria-label="Vista">
-    <button class="tab" type="button" role="tab" id="tbPagos" data-tab="pagos" aria-selected="true" aria-controls="vPanel">Por forma de pago</button>
-    <button class="tab" type="button" role="tab" id="tbPanel" data-tab="panel" aria-selected="false" aria-controls="vPanel">Panel: ventas y gastos</button>
-  </div>
+  <p class="sub">Cuánto entró en efectivo, transferencia y tarjeta. Solo lee las notas; no cambia nada.</p>
 
-  <section class="card t-pagos" aria-label="Filtros">
+  <section class="card" aria-label="Filtros">
     <div class="chips" id="atajos" role="group" aria-label="Periodo">
       <button class="chip" type="button" data-p="hoy" aria-pressed="true">Hoy</button>
       <button class="chip" type="button" data-p="ayer" aria-pressed="false">Ayer</button>
@@ -175,11 +106,11 @@ tfoot td{font-weight:700;border-bottom:none}
     <p class="err" id="eFiltro" hidden></p>
   </section>
 
-  <p class="periodo t-pagos" id="periodo" aria-live="polite"></p>
-  <p class="mu t-pagos" id="estado" style="margin:0"></p>
-  <p class="err t-pagos" id="eGeneral" hidden></p>
+  <p class="periodo" id="periodo" aria-live="polite"></p>
+  <p class="mu" id="estado" style="margin:0"></p>
+  <p class="err" id="eGeneral" hidden></p>
 
-  <div id="vDatos" class="app t-pagos" style="gap:12px" hidden>
+  <div id="vDatos" class="app" style="gap:12px" hidden>
     <section class="oro" aria-label="Lo que entró">
       <span class="mu" style="font-weight:600">Entró en el periodo</span>
       <span class="grande" id="tCobrado"></span>
@@ -221,78 +152,6 @@ tfoot td{font-weight:700;border-bottom:none}
         <button class="chip" type="button" data-f="Tarjeta" aria-pressed="false">Tarjeta</button>
       </div>
       <div id="lNotas"></div>
-    </section>
-  </div>
-
-  <!-- ══ Panel (18/12/2026): ventas de las notas contra los gastos de Finanzas manual (EGRESOS). Solo lee. ══ -->
-  <div id="vPanel" class="pn" role="tabpanel" aria-labelledby="tbPanel" hidden>
-    <section class="card" id="pFiltros" aria-label="Filtros del Panel">
-      <div class="chips" id="pAtajos" role="group" aria-label="Periodo">
-        <button class="chip" type="button" data-p="mes" aria-pressed="true">Este mes</button>
-        <button class="chip" type="button" data-p="mespasado" aria-pressed="false">Mes pasado</button>
-        <button class="chip" type="button" data-p="3meses" aria-pressed="false">Últimos 3 meses</button>
-        <button class="chip" type="button" data-p="anio" aria-pressed="false">Este año</button>
-        <button class="chip" type="button" data-p="todo" aria-pressed="false">Todo</button>
-        <button class="chip" type="button" data-p="rango" aria-pressed="false">De… a…</button>
-      </div>
-      <div class="sel-mes">
-        <label for="pMes">Mes<select id="pMes"><option value="">Elige un mes</option></select></label>
-        <label for="pLugar">Lugar<select id="pLugar"><option value="">Todos los lugares</option></select></label>
-      </div>
-      <div class="dos" id="pvRango" hidden>
-        <label for="pDesde">De<input type="date" id="pDesde"></label>
-        <label for="pHasta">A<input type="date" id="pHasta"></label>
-      </div>
-      <p class="err" id="pEFiltro" hidden></p>
-    </section>
-    <p class="periodo" id="pPeriodo" aria-live="polite"></p>
-    <p class="mu" id="pEstado" style="margin:0"></p>
-    <p class="err" id="pError" hidden></p>
-
-    <section class="kpis" id="pKpis" aria-label="Resumen" hidden>
-      <div class="kpi"><small><span class="cuadro" style="background:var(--v1)"></span>Vendido</small><b id="kVentas"></b><i id="kNotas"></i></div>
-      <div class="kpi"><small><span class="cuadro" style="background:var(--v2)"></span>Gastos</small><b id="kGastos"></b><i id="kGastosN"></i></div>
-      <div class="kpi"><small id="kUtilEt">Quedó</small><b id="kUtil"></b><i id="kUtilN"></i></div>
-    </section>
-
-    <section class="card mat" id="pMat" hidden>
-      <h2>¿Cuánto se fue en material?</h2>
-      <span class="grande" id="mFrase"></span>
-      <div class="medidor" aria-hidden="true"><i id="mBarra"></i></div>
-      <span class="mu" id="mDetalle"></span>
-      <p class="nota-mu">Material = Compras producto + Compras insumos. Lo que se compra en un mes no es lo que se vende ese mes: parte se queda en el inventario. Por eso se lee mejor juntando varios meses (por ejemplo "Últimos 3 meses" o "Todo").</p>
-    </section>
-
-    <section class="card ancho" id="pSerie" hidden>
-      <h2><span id="sTitulo">Ventas y gastos por mes</span><button class="linkbtn" type="button" id="sVerTabla" aria-expanded="false">Ver tabla</button></h2>
-      <div class="leyenda"><span><i style="background:var(--v1)"></i>Vendido</span><span><i style="background:var(--v2)"></i>Gastos</span></div>
-      <div class="graf" id="sGraf"></div>
-      <div class="tabla" id="sTabla" hidden></div>
-    </section>
-
-    <section class="card" id="pGrupos" hidden>
-      <h2>Gastos por categoría <small id="gTot"></small></h2>
-      <div class="barras" id="gLista"></div>
-      <p class="nota-mu" id="gNota"></p>
-    </section>
-
-    <div class="col">
-      <section class="card aparte" id="pAparte" hidden></section>
-      <section class="card" id="pLugares" hidden>
-        <h2>¿Cuánto dejó cada lugar? <span class="aprox">aproximado</span></h2>
-        <div class="tabla" id="lTabla"></div>
-        <p class="nota-mu">La hoja de gastos no dice el lugar, así que se reparte por fecha: los gastos del día de un bazar (sueldos, comida, transporte, bazar y otros) cuentan para ese bazar, y los abonos que dicen "bazar Casa Oko" cuentan el día de ese bazar. Renta, internet y compras de material cuentan para el estudio.</p>
-      </section>
-    </div>
-
-    <section class="card" id="pFormas" hidden><h2>Ventas por forma de pago</h2><div class="barras" id="fLista"></div><p class="nota-mu" id="fNota"></p></section>
-    <section class="card" id="pTipos" hidden><h2>Ventas por tipo</h2><div class="barras" id="tLista"></div></section>
-    <section class="card" id="pQuien" hidden><h2>Ventas por quién atendió <small>artista del artículo o quien hizo la nota</small></h2><div class="barras" id="qLista"></div></section>
-    <section class="card" id="pLineas" hidden><h2>Ventas por línea</h2><div class="barras" id="liLista"></div><p class="nota-mu">En una perforación con pieza, el precio se parte entre la pieza y el servicio.</p></section>
-
-    <section class="card ancho" id="pGastos" hidden>
-      <h2><span id="glTitulo">Los gastos uno por uno</span><button class="linkbtn" type="button" id="glVer" aria-expanded="false">Ver</button></h2>
-      <div id="glLista" hidden></div>
     </section>
   </div>
 </div>
@@ -409,153 +268,7 @@ $('porForma').onclick=e=>{
   const b=e.target.closest('[data-f]');if(!b||!D)return;
   forma=b.dataset.f;$('porForma').querySelectorAll('[data-f]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));pintarNotas();
 };
-
-// ══ Pestañas: "Por forma de pago" (lo de antes) y "Panel" (18/12/2026). El menú ☰ liga a finanzas.html y a finanzas.html#panel. ══
-let TAB=location.hash==='#panel'?'panel':'pagos',cargado={pagos:false,panel:false};
-function verTab(t){
-  TAB=t;try{history.replaceState(null,'',location.pathname+location.search+(t==='panel'?'#panel':''));}catch(e){}
-  document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===t)));
-  document.querySelectorAll('.t-pagos').forEach(x=>{x.hidden=t!=='pagos'||(x.id==='vDatos'&&!D)||(x.id==='eGeneral'&&!x.textContent)||(x.id==='vRango'&&P!=='rango');});
-  $('vPanel').hidden=t!=='panel';
-  $('subt').textContent=t==='panel'?'Lo que se vendió contra lo que se gastó (hoja "Finanzas manual"). Solo lee; no cambia nada.':'Cuánto entró en efectivo, transferencia y tarjeta. Solo lee las notas; no cambia nada.';
-  if(!cargado[t]){cargado[t]=true;t==='panel'?pCargar():cargar();}
-}
-document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('[data-tab]');if(b)verTab(b.dataset.tab);};
-
-// ══ PANEL ══
-const pesos=n=>(n<0?'−':'')+'$'+Math.abs(Math.round(Number(n||0))).toLocaleString('es-MX');
-const corto=n=>{const a=Math.abs(n);return (n<0?'−':'')+'$'+(a>=1e6?(a/1e6).toLocaleString('es-MX',{maximumFractionDigits:1})+' M':a>=1e3?(a/1e3).toLocaleString('es-MX',{maximumFractionDigits:a>=1e4?0:1})+' mil':Math.round(a));};
-const MESC=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
-const nomMes=k=>{const [y,m]=k.split('-').map(Number);return MESES[m-1]+' '+y;};
-const fCorta=s=>{const [y,m,d]=s.split('-');return d+'/'+m;};
-let PP='mes',PD=null,pTurno=0;
-function pPeriodo(){
-  const h=new Date();h.setHours(12,0,0,0);const y=h.getFullYear(),m=h.getMonth();
-  if(PP==='mes')return [iso(new Date(y,m,1,12)),iso(h)];
-  if(PP==='mespasado')return [iso(new Date(y,m-1,1,12)),iso(new Date(y,m,0,12))];
-  if(PP==='3meses')return [iso(new Date(y,m-2,1,12)),iso(h)];
-  if(PP==='anio')return [iso(new Date(y,0,1,12)),iso(h)];
-  if(PP==='elegido'){const [a,b]=$('pMes').value.split('-').map(Number);return [iso(new Date(a,b-1,1,12)),iso(new Date(a,b,0,12))];}
-  if(PP==='todo')return ['',''];
-  return [$('pDesde').value||iso(h),$('pHasta').value||$('pDesde').value||iso(h)];
-}
-function pTexto(d){
-  const hoy=iso(new Date()),lug=d.lugar?' · '+d.lugar:'';
-  if(PP==='todo')return 'Todo: del '+diaLargo(d.desde)+' de '+d.desde.slice(0,4)+' a hoy'+lug;
-  if(d.desde.slice(0,7)===d.hasta.slice(0,7)&&d.desde.slice(8)==='01'){const fin=d.hasta===hoy?' (hasta hoy)':'';return nomMes(d.desde.slice(0,7)).replace(/^./,c=>c.toUpperCase())+fin+lug;}
-  return 'Del '+diaLargo(d.desde)+' '+d.desde.slice(0,4)+' al '+diaLargo(d.hasta)+' '+d.hasta.slice(0,4)+lug;
-}
-async function pCargar(){
-  const [a,b]=pPeriodo(),mio=++pTurno;
-  error('pError','');error('pEFiltro','');
-  if(PP==='rango'&&$('pDesde').value&&$('pHasta').value&&$('pHasta').value<$('pDesde').value)return error('pEFiltro','La fecha "A" es antes de la fecha "De".');
-  $('pEstado').textContent='Juntando ventas y gastos…';
-  try{
-    const d=await api('consent_fin_panel',PP==='todo'?{todo:true,lugar:$('pLugar').value}:{desde:a,hasta:b,lugar:$('pLugar').value});
-    if(mio!==pTurno)return;
-    PD=d;$('pEstado').textContent='';pOpciones(d);pPintar();
-  }catch(x){if(mio!==pTurno)return;$('pEstado').textContent='';error('pError',x.message);}
-}
-function pOpciones(d){
-  const sel=$('pLugar'),v=sel.value,l=d.opciones.lugares||[];
-  sel.innerHTML='<option value="">Todos los lugares</option>'+l.map(x=>'<option value="'+esc(x)+'">'+esc(x)+((d.opciones.bazares||[]).includes(x)?' (bazar)':'')+'</option>').join('');
-  if(v&&!l.includes(v))sel.insertAdjacentHTML('beforeend','<option value="'+esc(v)+'">'+esc(v)+'</option>');sel.value=v;
-  // meses: del primer dato a hoy, el más reciente primero
-  const ms=$('pMes'),vm=ms.value,lista=[];const h=new Date();let y=h.getFullYear(),m=h.getMonth()+1;const [py,pm]=d.primera.split('-').map(Number);
-  while(y>py||(y===py&&m>=pm)){lista.push(y+'-'+String(m).padStart(2,'0'));if(--m<1){m=12;y--;}if(lista.length>120)break;}
-  ms.innerHTML='<option value="">Elige un mes</option>'+lista.map(k=>'<option value="'+k+'">'+esc(nomMes(k))+'</option>').join('');ms.value=lista.includes(vm)?vm:'';
-}
-const pct1=(a,b)=>b?(a/b*100):0;
-function barras(lista,campo,total,clase,extra){
-  const max=Math.max(...lista.map(x=>Math.abs(x.monto)),1);
-  return lista.map(x=>'<div class="br '+(clase||'')+(x.monto<0?' neg':'')+'"><div class="top"><span>'+esc(x[campo])+(extra?extra(x):'')+'</span><span>'+pesos(x.monto)+' <small>'+(total?Math.round(pct1(x.monto,total))+'%':'')+'</small></span></div>'
-    +'<div class="pista"><i style="width:'+Math.max(0,Math.abs(x.monto)/max*100)+'%"></i></div>'+(x.sub?'<div class="sub">'+x.sub+'</div>':'')+'</div>').join('')||'<p class="vacio">Nada en este periodo.</p>';
-}
-function pPintar(){
-  const d=PD,t=d.tot;
-  $('pPeriodo').textContent=pTexto(d);
-  ['pKpis','pMat','pSerie','pGrupos','pLugares','pFormas','pTipos','pQuien','pLineas','pGastos'].forEach(id=>$(id).hidden=false);
-  $('kVentas').textContent=pesos(t.ventas);$('kNotas').textContent=t.notas+(t.notas===1?' nota':' notas')+(d.anuladas.notas?' · '+d.anuladas.notas+' anulada'+(d.anuladas.notas>1?'s':'')+' no cuenta'+(d.anuladas.notas>1?'n':''):'');
-  $('kGastos').textContent=pesos(t.gastos);$('kGastosN').textContent=t.ventas?'$'+Math.round(pct1(t.gastos,t.ventas))+' de cada $100 vendidos':'';
-  $('kUtilEt').textContent=t.utilidad<0?'Faltó (pérdida)':'Quedó (utilidad)';$('kUtil').textContent=pesos(t.utilidad);
-  $('kUtilN').textContent='vendido − gastos'+(d.lugar?' de este lugar':'');
-  // Material
-  const mp=t.material_pct;
-  const esBaz=d.lugar&&(d.opciones.bazares||[]).includes(d.lugar);
-  $('mFrase').textContent=esBaz?'En un bazar no se cuenta material':t.ventas?'De cada $100 vendidos, $'+mp.toLocaleString('es-MX',{maximumFractionDigits:1})+' fueron material':'Sin ventas en este periodo';
-  $('mBarra').style.width=Math.min(100,mp)+'%';
-  $('mDetalle').textContent=esBaz?'Las compras de material se cuentan en el estudio (Yiyipash Studio). Para verlas, elige "Todos los lugares".':pesos(t.material)+' en material contra '+pesos(t.ventas)+' vendidos.';
-  pSerie();
-  // Gastos por categoría
-  const gl=d.grupos.map(g=>Object.assign({},g,{sub:g.cats.length>1?g.cats.map(c=>esc(c.cat)+' '+pesos(c.monto)).join(' · '):g.grupo==='Comisión de la terminal'?'Lo que cobra la terminal por los pagos con tarjeta (sale de las notas)':''}));
-  $('gTot').textContent=pesos(t.gastos);$('gLista').innerHTML=barras(gl,'grupo',t.gastos,'g');
-  const otros=d.grupos.find(g=>g.grupo==='Otros');
-  $('gNota').textContent=otros?'Revisa "Otros": ahí cae todo lo que no tiene una categoría de las de siempre (por ejemplo, equipo como el autoclave).':'';
-  // Aparte
-  $('pAparte').hidden=!d.aparte.length;
-  $('pAparte').innerHTML='<h2>Aparte <small>no cuentan como gasto del negocio</small></h2>'+d.aparte.map(a=>'<div class="fila"><span>'+esc(a.grupo)+(a.grupo==='Pago de préstamo'?' (Credinámico)':'')+' · '+a.n+(a.n===1?' renglón':' renglones')+'</span><span>'+pesos(a.monto)+'</span></div>').join('');
-  // Lugares
-  const lt=d.lugares;
-  $('lTabla').innerHTML=lt.length?'<table><thead><tr><th>Lugar</th><th>Vendió</th><th>Gastos</th><th>Dejó</th></tr></thead><tbody>'+lt.map(l=>'<tr class="'+(l.bazar?'baz':'')+'"><td><b>'+esc(l.lugar)+'</b><small>'+(l.bazar?(l.dias===1?'1 día de bazar':l.dias+' días de bazar'):'')+(l.notas?(l.bazar?' · ':'')+l.notas+(l.notas===1?' nota':' notas'):'')+'</small></td><td>'+pesos(l.ventas)+'</td><td>'+pesos(l.gastos)+'</td><td class="'+(l.deja<0?'neg':'')+'"><b>'+pesos(l.deja)+'</b></td></tr>').join('')+'</tbody></table>':'<p class="vacio">Sin datos.</p>';
-  // Formas de pago
-  const fp=[{forma:'Efectivo',monto:t.efectivo},{forma:'Transferencia',monto:t.transferencia},{forma:'Tarjeta',monto:t.tarjeta}].filter(x=>x.monto),cob=t.efectivo+t.transferencia+t.tarjeta;
-  $('fLista').innerHTML=barras(fp,'forma',cob);
-  $('fNota').textContent=(t.anticipo?'Anticipos cobrados antes (cita o pedido): '+pesos(t.anticipo)+'; están en lo vendido pero no en estas tres. ':'')+(t.comision?'La terminal se quedó con '+pesos(t.comision)+' de los pagos con tarjeta.':'');
-  $('tLista').innerHTML=barras(d.tipos.map(x=>Object.assign({},x,{sub:x.articulos?x.articulos+(x.articulos===1?' artículo':' artículos'):''})),'tipo',t.ventas);
-  $('qLista').innerHTML=barras(d.quien,'quien',t.ventas);
-  $('liLista').innerHTML=barras(d.lineas,'linea',t.ventas);
-  // Gastos uno por uno
-  $('glTitulo').textContent='Los gastos uno por uno ('+d.gastos.length+')';
-  $('glLista').innerHTML=d.gastos.length?d.gastos.map(g=>'<div class="gasto'+(g.aparte?' ap':'')+'"><span>'+esc(g.desc||'(sin descripción)')+'<small>'+esc(fCorta(g.fecha)+(g.pagado?' (se pagó el '+fCorta(g.pagado)+')':'')+' · '+g.cat+(g.grupo!==g.cat?' → '+g.grupo:'')+(g.lugar?' · '+g.lugar:'')+(g.aparte?' · aparte':''))+'</small></span><span class="der">'+pesos(g.monto)+'</span></div>').join('')
-    +(d.recortada?'<p class="mu">Se muestran solo los primeros '+d.gastos.length+'. Elige un periodo más corto.</p>':''):'<p class="vacio">No hay gastos en este periodo.</p>';
-}
-// Gráfica de barras agrupadas (vendido y gastos) por mes o por día; tocar o pasar el mouse muestra las cifras
-function pSerie(){
-  const d=PD,S=d.serie,box=$('sGraf');
-  $('sTitulo').textContent=d.por_mes?'Ventas y gastos por mes':'Ventas y gastos por día';
-  const W=Math.max(300,box.clientWidth||600),Hh=d.por_mes?230:200,izq=46,abajo=22,arriba=8,an=W-izq-4,al=Hh-abajo-arriba;
-  const max=Math.max(1,...S.map(x=>Math.max(x.ventas,x.gastos))),min=Math.min(0,...S.map(x=>Math.min(x.ventas,x.gastos)));
-  const paso=(()=>{const r=(max-min)/4,p=Math.pow(10,Math.floor(Math.log10(r||1))),f=r/p;return (f<=1?1:f<=2?2:f<=5?5:10)*p;})();
-  const top=Math.ceil(max/paso)*paso,bot=Math.floor(min/paso)*paso,Y=v=>arriba+al-(v-bot)/(top-bot)*al;
-  const n=S.length,g=an/n,bw=Math.max(1.5,Math.min(d.por_mes?40:28,(g-(n>20?2:8))/2-1));
-  let svg='<svg viewBox="0 0 '+W+' '+Hh+'" role="img" aria-label="'+esc($('sTitulo').textContent)+'">';
-  for(let v=bot;v<=top+1e-6;v+=paso)svg+='<line class="gl" x1="'+izq+'" x2="'+W+'" y1="'+Y(v)+'" y2="'+Y(v)+'"/><text x="'+(izq-6)+'" y="'+(Y(v)+4)+'" text-anchor="end">'+corto(v)+'</text>';
-  const barra=(x,v,c)=>{const y0=Y(0),y1=Y(v),h=Math.abs(y1-y0),r=Math.min(4,bw/2,h);if(h<0.5)return '';
-    return v>=0?'<path fill="'+c+'" d="M'+x+','+y0+'V'+(y1+r)+'q0,-'+r+' '+r+',-'+r+'h'+(bw-2*r)+'q'+r+',0 '+r+','+r+'V'+y0+'Z"/>'
-      :'<path fill="'+c+'" d="M'+x+','+y0+'V'+(y1-r)+'q0,'+r+' '+r+','+r+'h'+(bw-2*r)+'q'+r+',0 '+r+',-'+r+'V'+y0+'Z"/>';};
-  const cada=d.por_mes?Math.ceil(n/12):n>16?(n>31?7:5):1;
-  S.forEach((x,i)=>{const cx=izq+g*i+g/2;
-    svg+=barra(cx-bw-1,x.ventas,'var(--v1)')+barra(cx+1,x.gastos,'var(--v2)');
-    if(i%cada===0||i===n-1&&n<=16){const et=d.por_mes?MESC[Number(x.clave.slice(5))-1]+(n>12||x.clave.slice(5)==='01'?' '+x.clave.slice(2,4):''):String(Number(x.clave.slice(8)));svg+='<text x="'+cx+'" y="'+(Hh-6)+'" text-anchor="middle">'+esc(et)+'</text>';}
-    svg+='<rect class="hit" data-i="'+i+'" x="'+(izq+g*i)+'" y="'+arriba+'" width="'+g+'" height="'+al+'"/>';});
-  svg+='<line x1="'+izq+'" x2="'+W+'" y1="'+Y(0)+'" y2="'+Y(0)+'" stroke="var(--mu)" stroke-width="1"/></svg><div class="tip" id="sTip" hidden></div>';
-  box.innerHTML=svg;
-  const tip=$('sTip');
-  const ver=(el)=>{if(!el){tip.hidden=true;box.querySelectorAll('.hit.on').forEach(h=>h.classList.remove('on'));return;}
-    const x=S[+el.dataset.i];box.querySelectorAll('.hit.on').forEach(h=>h.classList.remove('on'));el.classList.add('on');
-    tip.innerHTML='<b>'+esc(d.por_mes?nomMes(x.clave):diaLargo(x.clave))+'</b><div class="fila"><span><i style="background:var(--v1)"></i>Vendido</span><span>'+pesos(x.ventas)+'</span></div><div class="fila"><span><i style="background:var(--v2)"></i>Gastos</span><span>'+pesos(x.gastos)+'</span></div><div class="fila"><span>Material</span><span>'+pesos(x.material)+'</span></div><div class="fila"><span>'+(x.utilidad<0?'Faltó':'Quedó')+'</span><span>'+pesos(x.utilidad)+'</span></div>';
-    tip.hidden=false;const bx=box.getBoundingClientRect(),r=el.getBoundingClientRect();let L=r.left-bx.left+r.width/2-tip.offsetWidth/2;L=Math.max(0,Math.min(L,bx.width-tip.offsetWidth));tip.style.left=L+'px';tip.style.top=Math.max(0,8)+'px';};
-  box.onmouseover=e=>ver(e.target.closest('.hit'));box.onmouseleave=()=>ver(null);box.onclick=e=>ver(e.target.closest('.hit'));
-  $('sTabla').innerHTML='<table><thead><tr><th>'+(d.por_mes?'Mes':'Día')+'</th><th>Vendido</th><th>Gastos</th><th>Material</th><th>Quedó</th></tr></thead><tbody>'
-    +S.filter(x=>x.ventas||x.gastos).map(x=>'<tr><td>'+esc(d.por_mes?nomMes(x.clave):diaCorto(x.clave))+'</td><td>'+sin$(x.ventas)+'</td><td>'+sin$(x.gastos)+'</td><td>'+sin$(x.material)+'</td><td class="'+(x.utilidad<0?'neg':'')+'">'+(x.utilidad<0?'−':'')+sin$(Math.abs(x.utilidad))+'</td></tr>').join('')
-    +'</tbody><tfoot><tr><td>Total</td><td>'+sin$(d.tot.ventas)+'</td><td>'+sin$(d.tot.gastos)+'</td><td>'+sin$(d.tot.material)+'</td><td>'+(d.tot.utilidad<0?'−':'')+sin$(Math.abs(d.tot.utilidad))+'</td></tr></tfoot></table>';
-}
-let rTimer;window.addEventListener('resize',()=>{clearTimeout(rTimer);rTimer=setTimeout(()=>{if(PD&&TAB==='panel')pSerie();},150);});
-$('sVerTabla').onclick=()=>{const v=$('sTabla').hidden;$('sTabla').hidden=!v;$('sVerTabla').textContent=v?'Ocultar tabla':'Ver tabla';$('sVerTabla').setAttribute('aria-expanded',String(v));};
-$('glVer').onclick=()=>{const v=$('glLista').hidden;$('glLista').hidden=!v;$('glVer').textContent=v?'Ocultar':'Ver';$('glVer').setAttribute('aria-expanded',String(v));};
-const pMarcar=b=>$('pAtajos').querySelectorAll('[data-p]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
-$('pAtajos').onclick=e=>{
-  const b=e.target.closest('[data-p]');if(!b)return;
-  PP=b.dataset.p;pMarcar(b);$('pMes').value='';$('pvRango').hidden=PP!=='rango';
-  if(PP==='rango'){if(!$('pDesde').value){const h=new Date();$('pDesde').value=iso(new Date(h.getFullYear(),h.getMonth(),1,12));$('pHasta').value=iso(h);}$('pDesde').focus();}
-  pCargar();
-};
-$('pMes').onchange=()=>{if(!$('pMes').value)return;PP='elegido';pMarcar(null);$('pvRango').hidden=true;pCargar();};
-$('pDesde').onchange=$('pHasta').onchange=()=>{if(PP==='rango')pCargar();};
-$('pLugar').onchange=pCargar;
-function iniciar(){verTab(TAB);}
-window.addEventListener('hashchange',()=>{const t=location.hash==='#panel'?'panel':'pagos';if(t!==TAB)verTab(t);});
-if(window.YP_SESION)iniciar();else document.addEventListener('yp-sesion',iniciar,{once:true});
+if(window.YP_SESION)cargar();else document.addEventListener('yp-sesion',cargar,{once:true});
 </script>
 </body>
 </html>

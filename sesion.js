@@ -13,7 +13,7 @@
   var yo = document.currentScript, PAG = (yo && yo.getAttribute('data-pagina')) || 'inicio';
   var INICIO = PAG === 'consentimiento' || PAG === 'nota' ? '../' : './';
   // Qué módulo pide cada página ('*' = todos; 'dueno' = solo dueños)
-  var PAGINAS = { inicio: '*', ayuda: '*', consentimiento: 'consentimiento', fichas: 'fichas', nota: 'nota', panel: 'panel', clientas: 'clientas', config: 'config', perfiles: 'dueno', avisos: 'avisos', ligar: 'dueno', precios: 'precios catalogo pedidos', catalogo: 'catalogo', pedidos: 'pedidos', bazar: 'pedidos precios catalogo', citas: 'citas agendar', tareas: 'tareas', finanzas: 'finanzas' };
+  var PAGINAS = { inicio: '*', ayuda: '*', consentimiento: 'consentimiento', fichas: 'fichas', nota: 'nota', panel: 'panel', clientas: 'clientas', config: 'config', perfiles: 'dueno', avisos: 'avisos', ligar: 'dueno', precios: 'precios catalogo pedidos', catalogo: 'catalogo', pedidos: 'pedidos', bazar: 'pedidos precios catalogo', citas: 'citas agendar', tareas: 'tareas', finanzas: 'finanzas', tablero: 'finanzas' };
   var HORA = 60 * 60 * 1000, LIMITE = { ipad: 8 * HORA, otro: 48 * HORA };
   var K = { clave: 'yp_pink_clave', sesion: 'yp_sesion', act: 'yp_actividad' };
   // Sin la clave del aparato, las páginas usan esta marca: el servidor deja pasar con la sesión con PIN (Pink.gs pinkCheckClave)
@@ -380,7 +380,7 @@
     ['Clientas', 'users', [['Expediente', 'fichas.html#buscar', 'fichas', 'search', '', 'fichas'], ['Datos y Pink Club', 'clientas.html', 'clientas', 'users', '', 'clientas'], ['Avisos por WhatsApp', 'avisos.html', 'avisos', 'msg', 'a', 'avisos'], ['Notas por ligar', 'ligar.html', 'dueno', 'link', '', 'ligar']]],
     ['Agenda', 'cal', [['Citas', 'citas.html', 'citas agendar', 'cal', 'cit', 'citas']]],
     ['Equipo', 'task', [['Tareas', 'tareas.html', 'tareas', 'task', 'tar', 'tareas'], ['Junta', 'tareas.html#junta', 'dueno', 'junta', '', 'tareas']]],
-    ['Finanzas', 'dinero', [['Ventas por forma de pago', 'finanzas.html', 'finanzas', 'dinero', '', 'finanzas'], ['Panel: ventas y gastos', 'finanzas.html#panel', 'finanzas', 'grafica', '', 'finanzas']]],   // Panel: 18/12
+    ['Finanzas', 'dinero', [['Ventas por forma de pago', 'finanzas.html', 'finanzas', 'dinero', '', 'finanzas'], ['Panel: ventas y gastos', 'tablero.html', 'finanzas', 'grafica', '', 'tablero']]],   // Panel (tablero): 18/12
     ['Configuración', 'conf', [['Configuración', 'config.html', 'config dueno', 'conf', '', 'config'], ['Notas anteriores', 'panel.html?ver=anteriores', 'dueno', 'hist', '', 'panel'], ['Manual y reglamento', 'ayuda.html', '*', 'book', '', 'ayuda']]],
   ];
   var LATERAL = !SIN_TEMA;
