@@ -13,7 +13,7 @@
   var yo = document.currentScript, PAG = (yo && yo.getAttribute('data-pagina')) || 'inicio';
   var INICIO = PAG === 'consentimiento' || PAG === 'nota' ? '../' : './';
   // Qué módulo pide cada página ('*' = todos; 'dueno' = solo dueños)
-  var PAGINAS = { inicio: '*', ayuda: '*', consentimiento: 'consentimiento', fichas: 'fichas', nota: 'nota', panel: 'panel', clientas: 'clientas', config: 'config', perfiles: 'dueno', avisos: 'avisos', ligar: 'dueno', precios: 'precios catalogo pedidos', catalogo: 'catalogo', pedidos: 'pedidos', bazar: 'pedidos precios catalogo', citas: 'citas agendar', tareas: 'tareas', finanzas: 'finanzas', tablero: 'finanzas' };
+  var PAGINAS = { inicio: '*', ayuda: '*', consentimiento: 'consentimiento', fichas: 'fichas', nota: 'nota', panel: 'panel', clientas: 'clientas', config: 'config', perfiles: 'dueno', avisos: 'avisos', ligar: 'dueno', precios: 'precios catalogo pedidos', catalogo: 'catalogo', pedidos: 'pedidos', bazar: 'pedidos precios catalogo', citas: 'citas agendar', tareas: 'tareas', finanzas: 'finanzas', tablero: 'finanzas', caja: 'caja finanzas' };
   var HORA = 60 * 60 * 1000, LIMITE = { ipad: 8 * HORA, otro: 48 * HORA };
   var K = { clave: 'yp_pink_clave', sesion: 'yp_sesion', act: 'yp_actividad' };
   // Sin la clave del aparato, las páginas usan esta marca: el servidor deja pasar con la sesión con PIN (Pink.gs pinkCheckClave)
@@ -54,7 +54,7 @@
   try { if (leerSesion() && !ls.get(K.clave)) ls.set(K.clave, CON_SESION); } catch (e) {}
   var limiteDe = function (s) { return s && s.clave_rol === 'ipad' ? LIMITE.ipad : LIMITE.otro; };
   // Módulos por persona (12/12, Luis): ni un Dueño los ve solo por serlo; los tiene que tener en su perfil (lo revisa también el servidor)
-  var PERSONALES = ['finanzas'];
+  var PERSONALES = ['finanzas', 'caja'];
   function puede(s, lista) {
     if (!s) return false;
     var l = String(lista || '').split(/\s+/).filter(Boolean);
@@ -368,6 +368,7 @@
     junta: '<circle cx="8" cy="9" r="3"/><circle cx="16" cy="9" r="3"/><path d="M2 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5M14 14.6c.6-.1 1.3-.1 2-.1 3.3 0 6 2.2 6 5.5"/>',
     dinero: '<rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.8"/><path d="M6 9.5v5M18 9.5v5"/>',
     conf: '<path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/>',
+    caja: '<rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 9v.01M18 15v.01"/>',
     grafica: '<path d="M4 20V11M10 20V5M16 20v-8M3 20h18"/>',
     book: '<path d="M4 5a2 2 0 012-2h13v16H6a2 2 0 00-2 2z"/><path d="M4 19V5M8 7h7"/>', right: '<path d="M9 6l6 6-6 6"/>', salir: '<path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/>',
   };
@@ -380,7 +381,7 @@
     ['Clientas', 'users', [['Expediente', 'fichas.html#buscar', 'fichas', 'search', '', 'fichas'], ['Datos y Pink Club', 'clientas.html', 'clientas', 'users', '', 'clientas'], ['Avisos por WhatsApp', 'avisos.html', 'avisos', 'msg', 'a', 'avisos'], ['Notas por ligar', 'ligar.html', 'dueno', 'link', '', 'ligar']]],
     ['Agenda', 'cal', [['Citas', 'citas.html', 'citas agendar', 'cal', 'cit', 'citas']]],
     ['Equipo', 'task', [['Tareas', 'tareas.html', 'tareas', 'task', 'tar', 'tareas'], ['Junta', 'tareas.html#junta', 'dueno', 'junta', '', 'tareas']]],
-    ['Finanzas', 'dinero', [['Ventas por forma de pago', 'finanzas.html', 'finanzas', 'dinero', '', 'finanzas'], ['Panel: ventas y gastos', 'tablero.html', 'finanzas', 'grafica', '', 'tablero']]],   // Panel (tablero): 18/12
+    ['Finanzas', 'dinero', [['Ventas por forma de pago', 'finanzas.html', 'finanzas', 'dinero', '', 'finanzas'], ['Panel: ventas y gastos', 'tablero.html', 'finanzas', 'grafica', '', 'tablero'], ['Conteo de caja', 'caja.html', 'caja finanzas', 'caja', '', 'caja']]],   // Panel (tablero): 18/12
     ['Configuración', 'conf', [['Configuración', 'config.html', 'config dueno', 'conf', '', 'config'], ['Notas anteriores', 'panel.html?ver=anteriores', 'dueno', 'hist', '', 'panel'], ['Manual y reglamento', 'ayuda.html', '*', 'book', '', 'ayuda']]],
   ];
   var LATERAL = !SIN_TEMA;
