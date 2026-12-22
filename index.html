@@ -58,7 +58,7 @@ h1{font-size:28px;font-weight:800;line-height:1.15;margin:0;letter-spacing:-.6px
 .ini-sec{background:var(--surface);color:var(--fg);border:1px solid var(--line);box-shadow:var(--sombra)}
 .ini-sec svg{color:var(--accent)}
 /* Los números del día */
-.ini-num{display:grid;grid-template-columns:repeat(auto-fit,minmax(74px,1fr));gap:8px}
+.ini-num{display:grid;grid-template-columns:repeat(auto-fit,minmax(98px,1fr));gap:8px}
 .num{display:flex;flex-direction:column;gap:2px;min-height:78px;padding:12px;background:var(--surface);border:1px solid var(--line);border-radius:14px;
   text-decoration:none;color:var(--fg);box-shadow:var(--sombra)}
 .num b{font-size:27px;font-weight:800;line-height:1.1;color:var(--mu);font-variant-numeric:tabular-nums;letter-spacing:-.5px}
@@ -101,9 +101,11 @@ h1{font-size:28px;font-weight:800;line-height:1.15;margin:0;letter-spacing:-.6px
     <a class="ini-pri" href="consentimiento/" data-ver="consentimiento"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 3h6v3H9z"/><path d="M12 10v6M9 13h6"/></svg>Consentimiento</a>
     <a class="ini-sec" href="nota/" data-ver="nota"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg>Nueva nota</a>
   </div>
-  <div class="ini-num" data-ver="consentimiento nota citas agendar avisos">
+  <div class="ini-num" data-ver="consentimiento nota panel citas agendar avisos">
     <a class="num m-cons" id="opFirmar" href="consentimiento/?ver=firmar" data-ver="consentimiento"><b id="nFirmar">–</b><span>Por firmar</span></a>
     <a class="num m-vent" id="opCobrar" href="nota/?ver=cobrar" data-ver="nota"><b id="nCobrar">–</b><span>Por cobrar</span></a>
+    <a class="num m-vent" id="opDeben" href="pendientes.html" data-ver="nota panel"><b id="nDeben">–</b><span>Deben</span></a>
+    <a class="num m-vent" id="opEntregar" href="pendientes.html#entregar" data-ver="nota panel"><b id="nEntregar">–</b><span>Por entregar</span></a>
     <a class="num m-cit" id="opCitas" href="citas.html" data-ver="citas agendar"><b id="nCitas">–</b><span>Citas hoy</span></a>
     <a class="num m-av" id="opAvisos" href="avisos.html" data-ver="avisos"><b id="nAvisos">–</b><span>Avisos</span></a>
   </div>
@@ -139,6 +141,10 @@ function numero(id,op,n,txt){
 }
 function pintarFirmar(n){numero('nFirmar','opFirmar',n,n===1?'Por firmar: una clienta espera para firmar':n?'Por firmar: '+n+' clientas esperan para firmar':'Por firmar: nadie espera firma');}
 function pintarCobrar(n){numero('nCobrar','opCobrar',n,n===1?'Por cobrar: una nota pendiente':n?'Por cobrar: '+n+' notas pendientes':'Por cobrar: nada pendiente');}
+// Notas ya hechas a las que les falta el pago o la entrega (21/12)
+function pintarPend(p){const d=p.deben||0,e=p.entregar||0,v=p.vencidos||0;
+  numero('nDeben','opDeben',d,'Deben: '+(d?d===1?'una nota sin terminar de pagar':d+' notas sin terminar de pagar':'nadie debe')+(v?', '+(v===1?'una quedó de pagar hoy o antes':v+' quedaron de pagar hoy o antes'):''));
+  numero('nEntregar','opEntregar',e,'Por entregar: '+(e?e===1?'una nota':e+' notas':'nada pendiente'));}
 function pintarAvisos(n){numero('nAvisos','opAvisos',n,n===1?'Avisos: un mensaje por mandar':n?'Avisos: '+n+' mensajes por mandar':'Avisos: nada por mandar');}
 function pintarPedidos(p){
   const n=p.n||0,l=p.l||0;
@@ -158,7 +164,7 @@ function pintarTareas(c){
   $('sTareas').textContent=p.join(' · ');
 }
 function recordar(k,n){const g=guardadas();g[k]=n;try{localStorage.setItem(CUENTAS,JSON.stringify(g));}catch(e){}}
-{const g=guardadas();if(g.f!==undefined)pintarFirmar(g.f);if(g.c!==undefined)pintarCobrar(g.c);if(g.a!==undefined)pintarAvisos(g.a);if(g.ped)pintarPedidos(g.ped);if(g.cit&&g.cit.f===hoyISO())pintarCitas(g.cit);}
+{const g=guardadas();if(g.f!==undefined)pintarFirmar(g.f);if(g.c!==undefined)pintarCobrar(g.c);if(g.a!==undefined)pintarAvisos(g.a);if(g.ped)pintarPedidos(g.ped);if(g.pag)pintarPend(g.pag);if(g.cit&&g.cit.f===hoyISO())pintarCitas(g.cit);}
 async function contar(){
   const clave=leer('yp_pink_clave'),s=window.YP_SESION;
   if(!clave||!s)return;
@@ -166,6 +172,7 @@ async function contar(){
   if(puede('consentimiento'))api('consent_por_firmar',clave).then(d=>{const n=(d.consentimientos||[]).length;pintarFirmar(n);recordar('f',n);}).catch(()=>{});
   if(puede('avisos'))api('consent_avisos_lista',clave).then(d=>{const n=(d.pendientes||[]).length;pintarAvisos(n);recordar('a',n);}).catch(()=>{});
   if(puede('pedidos'))api('consent_ped_lista',clave).then(d=>{const P=d.pedidos||[],c={n:P.filter(x=>['Pedido','Llegó','Avisado'].includes(x.estado)).length,l:P.filter(x=>x.estado==='Llegó').length};pintarPedidos(c);recordar('ped',c);}).catch(()=>{});
+  if(puede('nota')||puede('panel'))api('consent_pag_resumen',clave).then(p=>{pintarPend(p);recordar('pag',p);}).catch(()=>{});
   if(puede('citas')||puede('agendar'))fetch(AS_URL,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({action:'consent_cit_semana',clave,desde:hoyISO(),dias:2}),redirect:'follow'}).then(r=>r.json()).then(j=>{if(!j.ok)return;
     const n=x=>x?x.citas.filter(c=>!['No vino','Cancelada'].includes(c.estado)).length:0,c={hoy:n(j.data.dias[0]),man:n(j.data.dias[1]),f:hoyISO()};pintarCitas(c);recordar('cit',c);}).catch(()=>{});
   // Tareas: la cuenta es de cada persona (no de todo el aparato); mientras llega la nueva, dice "Actualizando…"

@@ -78,7 +78,7 @@ a.btn{text-decoration:none}
   html.yp-lateral :is(#bNuevo,#bBuscar,#bPryNuevo,#bAreaNueva,#bCopiarSem,[data-abrir-idea]){width:auto;min-width:260px;justify-self:start}
   html.yp-lateral .app>p.mu{max-width:90ch}
   /* Ventanas: al centro, no pegadas abajo */
-  html.yp-lateral:is([data-pag="citas"],[data-pag="pedidos"],[data-pag="catalogo"],[data-pag="bazar"],[data-pag="precios"]) :is(.hoja,.ficha){align-items:center;padding:24px}
+  html.yp-lateral:is([data-pag="citas"],[data-pag="pedidos"],[data-pag="pendientes"],[data-pag="catalogo"],[data-pag="bazar"],[data-pag="precios"]) :is(.hoja,.ficha){align-items:center;padding:24px}
   html.yp-lateral :is(.hoja,.ficha)>.in{border-radius:20px;max-width:620px;max-height:calc(100vh - 48px);padding:22px}
 
   /* Inicio */

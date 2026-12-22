@@ -520,7 +520,7 @@ async function estado(est,motivo,aviso){
   catch(x){vError(x.message);return false;}
 }
 function aNota(c){
-  try{localStorage.setItem('yp_handoff',JSON.stringify({desde:'cita',id_cita:c.id,id_clienta:c.id_clienta,apodo:c.nombre,servicio:c.servicio,anticipo:c.anticipo,forma_anticipo:c.forma_anticipo,menor:c.menor,tutor:c.tutor}));}catch(x){}
+  try{localStorage.setItem('yp_handoff',JSON.stringify({desde:'cita',id_cita:c.id,id_clienta:c.id_clienta,apodo:c.nombre,servicio:c.servicio,anticipo:c.anticipo,forma_anticipo:c.forma_anticipo,fecha_anticipo:c.fecha_anticipo,menor:c.menor,tutor:c.tutor}));}catch(x){}
   location.href='nota/?desde=cita';
 }
 $('vIn').addEventListener('click',async e=>{

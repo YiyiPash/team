@@ -226,7 +226,7 @@ $('vIn').addEventListener('click',async e=>{
     return;
   }
   if(a==='cobrar'){
-    try{localStorage.setItem('yp_handoff',JSON.stringify({desde:'pedido',id_pedido:V.id,id_clienta:V.id_clienta,apodo:V.nombre,sku:V.sku,descripcion:V.descripcion,precio:V.precio,anticipo:V.anticipo,forma_anticipo:V.forma_anticipo}));}catch(x){}
+    try{localStorage.setItem('yp_handoff',JSON.stringify({desde:'pedido',id_pedido:V.id,id_clienta:V.id_clienta,apodo:V.nombre,sku:V.sku,descripcion:V.descripcion,precio:V.precio,anticipo:V.anticipo,forma_anticipo:V.forma_anticipo,fecha_anticipo:V.fecha_anticipo}));}catch(x){}
     location.href='nota/?desde=pedido';return;
   }
   if(a==='editar'){const p=V;cerrarVer();return abrirForm(p);}   // antes se perdía el pedido (V=null) y abría uno nuevo

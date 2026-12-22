@@ -13,7 +13,7 @@
   var yo = document.currentScript, PAG = (yo && yo.getAttribute('data-pagina')) || 'inicio';
   var INICIO = PAG === 'consentimiento' || PAG === 'nota' ? '../' : './';
   // Qué módulo pide cada página ('*' = todos; 'dueno' = solo dueños)
-  var PAGINAS = { inicio: '*', ayuda: '*', consentimiento: 'consentimiento', fichas: 'fichas', nota: 'nota', panel: 'panel', clientas: 'clientas', config: 'config', perfiles: 'dueno', avisos: 'avisos', ligar: 'dueno', precios: 'precios catalogo pedidos', catalogo: 'catalogo', pedidos: 'pedidos', bazar: 'pedidos precios catalogo', citas: 'citas agendar', tareas: 'tareas', finanzas: 'finanzas', tablero: 'finanzas', caja: 'caja finanzas' };
+  var PAGINAS = { inicio: '*', ayuda: '*', consentimiento: 'consentimiento', fichas: 'fichas', nota: 'nota', panel: 'panel', clientas: 'clientas', config: 'config', perfiles: 'dueno', avisos: 'avisos', ligar: 'dueno', precios: 'precios catalogo pedidos', catalogo: 'catalogo', pedidos: 'pedidos', bazar: 'pedidos precios catalogo', citas: 'citas agendar', tareas: 'tareas', finanzas: 'finanzas', tablero: 'finanzas', caja: 'caja finanzas', pendientes: 'nota panel' };
   var HORA = 60 * 60 * 1000, LIMITE = { ipad: 8 * HORA, otro: 48 * HORA };
   var K = { clave: 'yp_pink_clave', sesion: 'yp_sesion', act: 'yp_actividad' };
   // Sin la clave del aparato, las páginas usan esta marca: el servidor deja pasar con la sesión con PIN (Pink.gs pinkCheckClave)
@@ -376,7 +376,8 @@
   // [texto, liga (desde el Inicio), quién lo ve (como data-ver), ícono, número, página]
   var MENU = [
     ['Consentimientos', 'clip', [['Generar consentimiento', 'consentimiento/', 'consentimiento', 'clip', '', 'consentimiento'], ['Por firmar', 'consentimiento/?ver=firmar', 'consentimiento', 'pen', 'f', 'consentimiento'], ['Fichas del día', 'fichas.html', 'fichas', 'heart', '', 'fichas']]],
-    ['Ventas', 'nota', [['Nueva nota', 'nota/', 'nota', 'nota', '', 'nota'], ['Por cobrar', 'nota/?ver=cobrar', 'nota', 'cobrar', 'c', 'nota'], ['Notas del día', 'panel.html', 'panel', 'hist', '', 'panel'], ['Precios', 'precios.html', 'precios catalogo', 'tag', '', 'precios'],
+    ['Ventas', 'nota', [['Nueva nota', 'nota/', 'nota', 'nota', '', 'nota'], ['Por cobrar', 'nota/?ver=cobrar', 'nota', 'cobrar', 'c', 'nota'], ['Deben', 'pendientes.html', 'nota panel', 'dinero', 'deb', 'pendientes'], ['Por entregar', 'pendientes.html#entregar', 'nota panel', 'box', 'ent', 'pendientes'],   // 21/12
+      ['Notas del día', 'panel.html', 'panel', 'hist', '', 'panel'], ['Precios', 'precios.html', 'precios catalogo', 'tag', '', 'precios'],
       ['Catálogo', 'catalogo.html', 'catalogo', 'folder', '', 'catalogo'], ['Pedidos', 'pedidos.html', 'pedidos', 'box', 'ped', 'pedidos'], ['Bazar: precios rápidos', 'bazar.html', 'pedidos precios catalogo', 'camera', '', 'bazar']]],
     ['Clientas', 'users', [['Expediente', 'fichas.html#buscar', 'fichas', 'search', '', 'fichas'], ['Datos y Pink Club', 'clientas.html', 'clientas', 'users', '', 'clientas'], ['Avisos por WhatsApp', 'avisos.html', 'avisos', 'msg', 'a', 'avisos'], ['Notas por ligar', 'ligar.html', 'dueno', 'link', '', 'ligar']]],
     ['Agenda', 'cal', [['Citas', 'citas.html', 'citas agendar', 'cal', 'cit', 'citas']]],
@@ -393,7 +394,7 @@
     var g = {}; try { g = JSON.parse(ls.get('yp_inicio_cuentas') || '{}') || {}; } catch (e) {}
     var d = new Date(), hoy = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
     var t = g['tar_' + (s && s.id)] || null;
-    return { f: g.f || 0, c: g.c || 0, a: g.a || 0, ped: (g.ped && g.ped.n) || 0,
+    return { f: g.f || 0, c: g.c || 0, a: g.a || 0, ped: (g.ped && g.ped.n) || 0, deb: (g.pag && g.pag.deben) || 0, ent: (g.pag && g.pag.entregar) || 0,
       cit: g.cit && g.cit.f === hoy ? g.cit.hoy || 0 : 0, tar: t && t.f === hoy ? (t.hoy || 0) + (t.vencidas || 0) + (t.revisar || 0) : 0 };
   }
   // ¿Cuál renglón es esta página? Si hay varios de la misma página, el que coincide con ?ver= o #…; si no, el que no lleva nada.

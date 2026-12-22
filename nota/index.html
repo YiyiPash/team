@@ -115,11 +115,25 @@
     .pago-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;}
     .pago-btn{padding:8px 4px;border:2px solid var(--pb);border-radius:10px;background:#fff;font-family:"Plus Jakarta Sans",system-ui,sans-serif;font-size:11px;font-weight:500;color:var(--mu);cursor:pointer;text-align:center;transition:all .15s;}
     .pago-btn.active{border-color:var(--p);background:var(--pl);color:var(--p);font-weight:700;}
-    #pagos-montos{margin-top:8px;display:flex;flex-direction:column;gap:6px;}
-    .pago-monto-row{display:flex;align-items:center;justify-content:space-between;}
-    .pago-monto-lbl{font-size:12px;color:var(--tx);font-weight:500;}
-    .pago-suma{font-size:11px;margin-top:4px;text-align:right;}
-    .pago-suma.ok{color:#15803d;}.pago-suma.mal{color:#b91c1c;}
+    /* pagos y entregas (21/12): cada pago con su monto y su fecha */
+    .s-pg .pago-btn{min-height:44px;font-size:12.5px;font-weight:600}
+    .pg{background:#fff;border:1px solid #cfe9e2;border-radius:12px;padding:10px;margin-bottom:8px}
+    .pg-r{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:9px;flex-wrap:wrap;font-size:13px;font-weight:600}
+    .s-pg .mw{position:relative}.s-pg .mw>span{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--mu);font-size:15px}
+    .s-pg .mw input{width:124px;height:44px;border:1.5px solid var(--pb);border-radius:10px;padding:0 10px 0 23px;font:700 16px "Plus Jakarta Sans",system-ui,sans-serif;color:var(--tx);background:#fff;outline:none}
+    .s-pg .mw input:focus{border-color:var(--p)}
+    .pg-res{background:#fff;border-radius:12px;padding:10px 12px;margin:10px 0 0;font-size:13px}
+    .pg-res .r{display:flex;justify-content:space-between;padding:2px 0}
+    .pg-res .debe{display:flex;justify-content:space-between;align-items:center;margin-top:6px;padding:8px 10px;border-radius:10px;background:#fff4dc;color:#7a4d00;font-weight:700}.pg-res .debe b{font-size:19px}
+    .pg-res .okp,.pg-res .malp,.pg-res .faltap{margin-top:6px;padding:8px 10px;border-radius:10px;background:#e7f6ec;color:#166534;font-weight:700}
+    .pg-res .malp{background:#fdeaea;color:#b91c1c}.pg-res .faltap{background:#f4f4f6;color:var(--mu)}
+    .s-pg [hidden]{display:none!important}
+    .pg-dos{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+    .pg-dos button{min-height:32px;padding:4px 11px;border:1.5px dashed #9ccfc3;border-radius:8px;background:none;color:#1d6f61;font:600 12px "Plus Jakarta Sans",system-ui,sans-serif;cursor:pointer}
+    .pg-dos button[aria-pressed=true]{border:1.5px solid #1d6f61;background:#1d6f61;color:#fff}
+    .pg-tip{margin:8px 0 0;font-size:12.5px;color:var(--mu)}
+    .pg-destino{margin:6px 0 10px;font-size:13px;font-weight:600;color:#1d6f61}
+    /* fin pagos */
     textarea{width:100%;border:1.5px solid var(--pb);border-radius:8px;padding:8px 10px;font-family:"Plus Jakarta Sans",system-ui,sans-serif;font-size:12px;color:var(--tx);resize:none;outline:none;min-height:56px;transition:border-color .15s;}
     textarea:focus{border-color:var(--p);}
     /* total */
@@ -372,33 +386,30 @@
   <!-- Pagos + Comentarios -->
   <div class="section s-pg">
     <div class="sec-tit">Pago</div>
-    <div class="field" style="margin-bottom:11px;"><label>Tipo de pago</label>
-      <div class="pago-grid">
-        <button class="pago-btn" data-pago="Efectivo"      onclick="togglePago(this)">💵 Efectivo</button>
-        <button class="pago-btn" data-pago="Transferencia" onclick="togglePago(this)">📲 Transf.</button>
-        <button class="pago-btn" data-pago="Tarjeta"       onclick="togglePago(this)">💳 Tarjeta</button>
-      </div>
-      <div id="pagos-montos"></div>
-    </div>
+    <div id="pagos"></div>
+    <div class="pg-dos"><button type="button" id="b-abono" aria-pressed="false" onclick="tocarAbono()">Anotar abono</button><button type="button" id="b-despues" aria-pressed="false" onclick="tocarDespues()">Se entrega después</button></div>
+    <div class="pg-res" id="pago-res" aria-live="polite"></div>
+    <p class="pg-destino" id="pago-destino"></p>
     <div class="field"><label>Comentarios</label>
       <textarea id="comentarios" placeholder="Notas especiales..." onchange="saveField('comentarios',this.value)"></textarea>
     </div>
   </div>
 
-  <!-- Anticipo -->
+  <!-- Anticipo: igual que siempre (Luis, 21/12). De una cita o un pedido llega ya marcado -->
   <div class="section s-pg" id="anticipo-section">
     <div style="display:flex;align-items:center;width:100%;">
-      <span style="font-size:10px;font-weight:600;color:var(--p);text-transform:uppercase;letter-spacing:.8px;">Anticipo</span>
+      <span style="font-size:10px;font-weight:600;color:var(--p);text-transform:uppercase;letter-spacing:.8px;" id="anticipo-tit">Anticipo</span>
       <button class="btn-libre" id="anticipo-btn" onclick="toggleAnticipo()" style="margin:0 0 0 auto;">+ Anticipo</button>
     </div>
     <div id="anticipo-inputs" style="display:none;margin-top:9px;">
       <div style="display:flex;align-items:center;gap:8px;">
-        <span style="font-size:12px;color:var(--mu);">Monto recibido (Transferencia)</span>
+        <span style="font-size:12px;color:var(--mu);" id="anticipo-lbl">Monto recibido (Transferencia)</span>
         <div class="mini-wrap" style="margin-left:auto;">
           <span class="sym sym-l">$</span>
-          <input class="mini-in precio" id="anticipo-monto" type="number" inputmode="decimal" value="100" min="0" step="10" oninput="onAnticipo(this.value)" style="width:84px;">
+          <input class="mini-in precio" id="anticipo-monto" type="number" inputmode="decimal" value="100" min="0" step="10" aria-label="Monto del anticipo" oninput="onAnticipo(this.value)" style="width:84px;">
         </div>
       </div>
+      <div id="anticipo-datos"></div>
     </div>
   </div>
 
@@ -492,8 +503,8 @@ function crearTab(){
   const hoy=new Date();
   const tab={
     id:_nextTabId++,label:`Nota ${_nextTabId-1}`,items:[],
-    pagosActivos:[],pagosMontos:{Efectivo:0,Transferencia:0,Tarjeta:0},
-    anticipo_activo:false,anticipo_monto:100,
+    pagos:[],abono:false,entrega_despues:false,   // pagos: [{forma,monto,tocado}], una o varias formas (21/12)
+    anticipo_activo:false,anticipo_monto:100,anticipo_info:null,
     emails_nota:[],emails_manual:[],manual_mismo:true,
     elaboro:{id:localStorage.getItem('yp_elaboro_id')||'',alias:localStorage.getItem('yp_elaboro_alias')||''},
     form:{
@@ -542,7 +553,7 @@ function loadTabForm(tab){
   renderEmailChips();
   renderPublico();
   renderPink();
-  renderItems();renderPagoButtons();renderPagoMontos();updateTotal();renderTabBar();
+  pagosDeAntes(tab);renderItems();renderAnticipo();renderPagos();updateTotal();renderTabBar();
 }
 
 function addTab(){saveCurrentForm();const tab=crearTab();activeTabId=tab.id;loadTabForm(tab);}
@@ -672,7 +683,7 @@ async function tomarDelPedido(h){
     const precio=Number(h.precio);
     if(h.precio!==''&&h.precio!==null&&h.precio!==undefined&&isFinite(precio))Object.assign(it,{precio:precio,precio_prod:precio,importe:precio});
     tab.items.push(it);
-    if(Number(h.anticipo)>0){tab.anticipo_activo=true;tab.anticipo_monto=Number(h.anticipo);}
+    if(Number(h.anticipo)>0){tab.anticipo_activo=true;tab.anticipo_monto=Number(h.anticipo);tab.anticipo_info={id:h.id_pedido,monto:Number(h.anticipo),de:'del pedido',forma:h.forma_anticipo||'',fecha:h.fecha_anticipo||''};}
     const txt='Pedido '+h.id_pedido+(Number(h.anticipo)>0?' (anticipo $'+Number(h.anticipo)+(h.forma_anticipo?' '+String(h.forma_anticipo).toLowerCase():'')+')':'');
     tab.form.comentarios=tab.form.comentarios?tab.form.comentarios+'\n'+txt:txt;
     if(!tab.form.nombre_clienta&&h.apodo)tab.form.nombre_clienta=h.apodo;
@@ -694,7 +705,7 @@ async function tomarDeCita(h){
       const p=(d.resultados||[]).find(x=>x.id===h.id_clienta);
       if(p)pinkAgregarPersona(p);else toast('⚠️ No encontré a '+h.id_clienta+' en el Pink Club');
     }
-    if(Number(h.anticipo)>0){tab.anticipo_activo=true;tab.anticipo_monto=Number(h.anticipo);}
+    if(Number(h.anticipo)>0){tab.anticipo_activo=true;tab.anticipo_monto=Number(h.anticipo);tab.anticipo_info={id:h.id_cita,monto:Number(h.anticipo),de:'de la cita',forma:h.forma_anticipo||'',fecha:h.fecha_anticipo||''};}
     const txt='Cita '+h.id_cita+(h.servicio?' · '+h.servicio:'')+(Number(h.anticipo)>0?' (anticipo $'+Number(h.anticipo)+(h.forma_anticipo?' '+String(h.forma_anticipo).toLowerCase():'')+')':'');
     tab.form.comentarios=tab.form.comentarios?tab.form.comentarios+'\n'+txt:txt;
     if(!tab.form.nombre_clienta&&h.apodo)tab.form.nombre_clienta=h.apodo;
@@ -962,7 +973,7 @@ function onZonaTexto(id,v){const it=getTab().items.find(i=>i.id===id);if(it){it.
 
 // ── PRENOTA: la misma nota, guardada a medias ───────────────────────
 // La artista la deja lista y recepción la cobra desde Por cobrar. No cuenta como venta hasta registrarse.
-const PRENOTA_CAMPOS=['form','items','pink','emails_nota','emails_manual','manual_mismo','elaboro','consent','publico','pagosActivos','pagosMontos','anticipo_activo','anticipo_monto','pedido','cita'];
+const PRENOTA_CAMPOS=['form','items','pink','emails_nota','emails_manual','manual_mismo','elaboro','consent','publico','pagos','abono','entrega_despues','anticipo_activo','anticipo_monto','anticipo_info','pedido','cita','pagosActivos','pagosMontos'];   // los dos últimos: prenotas de antes del 21/12
 async function guardarPrenota(){
   saveCurrentForm();
   const tab=getTab();
@@ -1184,11 +1195,11 @@ function updateTotal(){
     const saldo=Math.max(0,total-tab.anticipo_monto);
     bar.innerHTML=`<div class="total-desglose">
       <div class="td-row"><span class="total-lbl">Total</span><span class="total-val-sm">$${fmtN(total)}</span></div>
-      <div class="td-row"><span class="total-lbl">Anticipo (transf.)</span><span class="total-val-sm" style="color:#15803d;">−$${fmtN(tab.anticipo_monto)}</span></div>
+      <div class="td-row"><span class="total-lbl">Anticipo</span><span class="total-val-sm" style="color:#15803d;">−$${fmtN(tab.anticipo_monto)}</span></div>
       <div class="td-row td-saldo"><span class="total-lbl">Saldo</span><span class="total-val">$${fmtN(saldo)}</span></div>
     </div>`;
   }else{bar.innerHTML=`<span class="total-lbl">Total</span><span class="total-val">$${fmtN(total)}</span>`;}
-  renderSumaPagos();
+  ajustarPagos();
 }
 
 // ── RENDER ÍTEMS ────────────────────────────────────────────────────
@@ -1309,43 +1320,90 @@ function renderEmailChips(){
 }
 
 // ── PAGOS ───────────────────────────────────────────────────────────
-function togglePago(btn){
-  const tipo=btn.dataset.pago,tab=getTab(),idx=tab.pagosActivos.indexOf(tipo);
-  if(idx>=0){tab.pagosActivos.splice(idx,1);tab.pagosMontos[tipo]=0;}
-  else tab.pagosActivos.push(tipo);
-  renderPagoButtons();renderPagoMontos();
+// Pagos y entregas (Luis, 21/12): la nota se hace cuando pasa lo primero (pagó o se le hizo/entregó). Cada pago lleva su fecha;
+// si no paga completo queda en "Deben" y si se la lleva otro día, en "Por entregar". Pagos.gs guarda un renglón por pago.
+// Diseño acordado con Luis (21/12): se tocan una o dos formas de pago, y solo hay dos botones: "Anotar abono" y "Se entrega después".
+// Si no pagó nada, es un abono sin forma de pago. El pago cuenta en la fecha de la nota; lo que paguen después se registra en Deben con su fecha.
+const FORMAS_PAGO=[['Efectivo','💵 Efectivo'],['Transferencia','📲 Transf.'],['Tarjeta','💳 Tarjeta']];
+const pagoNuevo=(forma,monto)=>({forma,monto:monto||0,tocado:!!monto});
+// Notas a medias y prenotas guardadas con versiones anteriores
+function pagosDeAntes(tab){
+  if(tab.pagosActivos&&tab.pagosActivos.length)tab.pagos=tab.pagosActivos.map(t=>pagoNuevo(t,tab.pagosActivos.length>1?(tab.pagosMontos||{})[t]:0));
+  delete tab.pagosActivos;delete tab.pagosMontos;
+  tab.pagos=(tab.pagos||[]).filter((p,i,L)=>p.forma&&L.findIndex(x=>x.forma===p.forma)===i);
 }
-function renderPagoButtons(){const tab=getTab();document.querySelectorAll('.pago-btn').forEach(b=>b.classList.toggle('active',tab.pagosActivos.includes(b.dataset.pago)));}
-function renderPagoMontos(){
-  const tab=getTab(),el=document.getElementById('pagos-montos');
-  if(tab.pagosActivos.length<=1){el.innerHTML='';return;}
-  el.innerHTML=tab.pagosActivos.map(tipo=>`
-    <div class="pago-monto-row"><span class="pago-monto-lbl">${tipo}</span>
-    <div class="mini-wrap"><span class="sym sym-l">$</span>
-      <input class="mini-in precio" type="number" inputmode="decimal" value="${tab.pagosMontos[tipo]||''}" placeholder="0" oninput="onPagoMonto('${tipo}',this.value)">
-    </div></div>`).join('')+`<div class="pago-suma" id="pago-suma-lbl"></div>`;
-  renderSumaPagos();
+const isoDias=n=>{const d=new Date();d.setDate(d.getDate()+n);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());};
+const fechaCorta=iso=>iso?new Date(iso+'T12:00').toLocaleDateString('es-MX',{weekday:'short',day:'numeric',month:'numeric'}).replace(',',''):'';
+const fechaPago=tab=>{const hoy=isoDias(0),f=tab.form.fecha;return f&&f<hoy?f:hoy;};
+const r2=n=>Math.round((Number(n)||0)*100)/100;
+const sumaPagos=tab=>r2(tab.pagos.reduce((s,p)=>s+(Number(p.monto)||0),0));
+// Sin abono, lo que nadie escribió a mano se llena solo con lo que falta
+function ajustarPagos(){
+  const tab=getTab();if(!tab||!tab.pagos)return;
+  const fijo=tab.pagos.filter(p=>p.tocado).reduce((s,p)=>s+(Number(p.monto)||0),0);
+  tab.pagos.filter(p=>!p.tocado).forEach((p,i)=>{p.monto=i||tab.abono?0:r2(Math.max(0,calcSaldo()-fijo));});
+  tab.pagos.forEach((p,i)=>{const el=document.getElementById('pg-m-'+i);if(el&&el!==document.activeElement)el.value=p.monto||'';});
+  renderResumenPago();
 }
-function onPagoMonto(tipo,val){const tab=getTab();tab.pagosMontos[tipo]=parseFloat(val)||0;renderSumaPagos();}
-function renderSumaPagos(){
-  const tab=getTab(),el=document.getElementById('pago-suma-lbl');
-  if(!el||tab.pagosActivos.length<=1)return;
-  const suma=tab.pagosActivos.reduce((s,t)=>s+(tab.pagosMontos[t]||0),0),ref=calcSaldo();
-  if(Math.abs(suma-ref)<0.5){el.className='pago-suma ok';el.textContent=`✅ Suma correcta ($${fmtN(suma)})`;}
-  else{el.className='pago-suma mal';el.textContent=`⚠️ Suma: $${fmtN(suma)} · Diferencia: $${fmtN(ref-suma)}`;}
+function renderPagos(){
+  const tab=getTab(),el=document.getElementById('pagos');if(!tab||!el)return;
+  const n=tab.pagos.length;
+  el.innerHTML=`<div class="pago-grid" role="group" aria-label="Forma de pago">${FORMAS_PAGO.map(f=>{const si=tab.pagos.some(p=>p.forma===f[0]);return `<button type="button" class="pago-btn ${si?'active':''}" aria-pressed="${si}" onclick="tocarForma('${f[0]}')">${f[1]}</button>`;}).join('')}</div>`
+    +(tab.abono&&!n?'<p class="pg-tip">Elige arriba cómo pagó y pon cuánto dio. Si no dio nada, déjalo así.</p>'
+      :tab.abono||n>1?tab.pagos.map((p,i)=>`<div class="pg-r"><span>${tab.abono&&n===1?'¿Cuánto dio?':p.forma}</span><div class="mw"><span>$</span><input id="pg-m-${i}" type="number" inputmode="decimal" min="0" step="0.01" value="${p.monto||''}" placeholder="0" aria-label="${tab.abono&&n===1?'Cuánto dio':'Monto en '+p.forma.toLowerCase()}" oninput="pagoMonto(${i},this.value)"></div></div>`).join(''):'');
+  [['b-abono',tab.abono,'Abono','Anotar abono'],['b-despues',tab.entrega_despues,'Se entrega después','Se entrega después']].forEach(([id,si,on,off])=>{const b=document.getElementById(id);b.setAttribute('aria-pressed',String(!!si));b.textContent=si?'✓ '+on:off;});
+  ajustarPagos();
+}
+function tocarForma(f){
+  const t=getTab(),i=t.pagos.findIndex(p=>p.forma===f);
+  if(i>=0)t.pagos.splice(i,1);
+  else t.pagos=FORMAS_PAGO.map(x=>t.pagos.find(p=>p.forma===x[0])||(x[0]===f?pagoNuevo(f):null)).filter(Boolean);
+  if(t.pagos.length===1&&!t.abono)t.pagos[0].tocado=false;   // una sola forma = pagó todo
+  renderPagos();
+  if(i<0&&t.abono)enfocarMonto(f);
+}
+function enfocarMonto(f){const t=getTab(),el=document.getElementById('pg-m-'+(f?t.pagos.findIndex(p=>p.forma===f):0));if(el)el.focus();}
+function tocarAbono(){const t=getTab();t.abono=!t.abono;t.pagos.forEach(p=>{p.tocado=false;p.monto=0;});renderPagos();if(t.abono)enfocarMonto();}
+function tocarDespues(){const t=getTab();t.entrega_despues=!t.entrega_despues;renderPagos();}
+function pagoMonto(i,v){const p=getTab().pagos[i];p.monto=parseFloat(v)||0;p.tocado=String(v).trim()!=='';ajustarPagos();}
+const debeNota=tab=>{const d=r2(calcSaldo()-sumaPagos(tab));return Math.abs(d)<0.5?0:d;};
+function renderResumenPago(){
+  const tab=getTab(),el=document.getElementById('pago-res'),de=document.getElementById('pago-destino');if(!el||!tab)return;
+  const debe=debeNota(tab),sin=!tab.pagos.length&&!tab.abono&&debe>0,caja=(c,t,m)=>`<div class="${c}" style="margin:0"><span>${t}</span>${m?`<b>$${fmtN(m)}</b>`:''}</div>`;
+  el.hidden=!tab.items.length;el.style.padding='0';el.style.marginTop='0';
+  el.innerHTML=sin?caja('faltap','Elige cómo pagó'):debe<0?caja('malp','⚠️ Los pagos suman $'+fmtN(-debe)+' de más')
+    :debe>0?tab.abono?caja('debe','Queda debiendo',debe):caja('malp','Faltan $'+fmtN(debe)+'. Si es un abono, toca "Anotar abono"'):caja('okp','✔ Pagado completo');
+  de.textContent=!tab.items.length||sin||debe<0||(debe>0&&!tab.abono)?'':tab.entrega_despues?'→ Al registrarla sale en Por entregar'+(debe>0?', y avisa que faltan $'+fmtN(debe):'')+'.'
+    :debe>0?'→ Al registrarla sale en Deben: $'+fmtN(debe)+'.':'';
 }
 function getPagosPayload(){
-  const tab=getTab(),saldo=calcSaldo();
-  if(tab.pagosActivos.length===1)return[{tipo:tab.pagosActivos[0],monto:saldo}];
-  return tab.pagosActivos.map(tipo=>({tipo,monto:tab.pagosMontos[tipo]||0}));
+  const tab=getTab(),fecha=fechaPago(tab),L=tab.pagos.filter(p=>Number(p.monto)>0).map(p=>({tipo:p.forma,monto:r2(p.monto),fecha,aprox:false}));
+  return L.length?L:tab.pagos.slice(0,1).map(p=>({tipo:p.forma,monto:0}));   // nota de $0
+}
+function errorPagos(tab){
+  const debe=debeNota(tab);
+  if(tab.pagos.some(p=>p.monto<0))return 'Revisa el monto de los pagos';
+  if(!tab.pagos.length&&!tab.abono&&debe>0)return 'Elige cómo pagó. Si no ha pagado, toca "Anotar abono"';
+  if(tab.abono&&tab.pagos.some(p=>!(p.monto>0))&&debe>0)return 'Escribe cuánto dio. Si no dio nada, quita la forma de pago';
+  if(debe<0)return `Los pagos suman $${fmtN(-debe)} de más`;
+  if(debe>0&&!tab.abono)return `Faltan $${fmtN(debe)}. Si es un abono, toca "Anotar abono"`;
+  if(tab.publico&&(debe>0||tab.entrega_despues))return 'Si queda debiendo o se entrega después, elige a la clienta (no Público general)';
+  return '';
 }
 
 // ── ANTICIPO ────────────────────────────────────────────────────────
+// De cita o pedido: trae su forma y el día que llegó (así cuenta en Finanzas ese día, no hoy). A mano: solo el monto, por transferencia; cuenta el día de la nota como "aprox.".
+function renderAnticipo(){
+  const tab=getTab(),el=document.getElementById('anticipo-datos'),i=tab.anticipo_info||(tab.anticipo_info={id:'',forma:'Transferencia',fecha:''});if(!el)return;
+  document.getElementById('anticipo-tit').textContent=tab.anticipo_activo&&i.id?'Anticipo '+(i.de||''):'Anticipo';
+  document.getElementById('anticipo-lbl').textContent='Monto recibido ('+(i.forma||'Transferencia')+')';
+  el.innerHTML=i.id&&i.fecha?`<p style="margin:6px 0 0;font-size:12.5px;color:var(--mu)">Llegó el ${esc(fechaCorta(i.fecha))}. Ya contó en Finanzas ese día.</p>`:'';
+}
 function toggleAnticipo(){
-  const tab=getTab();tab.anticipo_activo=!tab.anticipo_activo;if(!tab.anticipo_activo)tab.anticipo_monto=100;
+  const tab=getTab();tab.anticipo_activo=!tab.anticipo_activo;if(!tab.anticipo_activo)tab.anticipo_monto=(tab.anticipo_info&&tab.anticipo_info.monto)||100;
   const ai=document.getElementById('anticipo-inputs'),ab=document.getElementById('anticipo-btn'),am=document.getElementById('anticipo-monto');
   ai.style.display=tab.anticipo_activo?'block':'none';ab.textContent=tab.anticipo_activo?'× Quitar anticipo':'+ Anticipo';
-  if(am)am.value=tab.anticipo_monto;updateTotal();
+  if(am)am.value=tab.anticipo_monto;renderAnticipo();renderPagos();updateTotal();
 }
 function onAnticipo(val){const tab=getTab();tab.anticipo_monto=parseFloat(val)||0;updateTotal();}
 
@@ -1362,11 +1420,8 @@ async function enviarNota(){
     if(requiresArtista(item)&&!item.id_artista)
       return toast(`⚠️ "${item.descripcion||item.sku}" requiere artista`);
   }
-  if(!tab.pagosActivos.length)return toast('⚠️ Selecciona el tipo de pago');
-  if(tab.pagosActivos.length>1){
-    const suma=tab.pagosActivos.reduce((s,t)=>s+(tab.pagosMontos[t]||0),0),saldo=calcSaldo();
-    if(Math.abs(suma-saldo)>0.5)return toast(`⚠️ Los pagos ($${fmtN(suma)}) no suman el saldo ($${fmtN(saldo)})`);
-  }
+  const errPago=errorPagos(tab);
+  if(errPago)return toast('⚠️ '+errPago);
   if(tab.items.some(esServicio)){
     if(tab.publico)return toast('⚠️ Público general es solo para productos. Esta nota lleva un servicio: elige a la clienta');
     const sinId=REQUIERE_ID&&tab.items.find(i=>esServicio(i)&&!i.id_receptora&&!tab.pink.paga);
@@ -1396,6 +1451,8 @@ if(!tab.publico&&!tab.manual_mismo&&!tab.emails_manual.length) return toast('⚠
     })),
     total:calcTotal(),anticipo:tab.anticipo_activo?(tab.anticipo_monto||0):0,
     pagos:getPagosPayload(),comentarios:form.comentarios||'-',
+    anticipo_info:tab.anticipo_activo&&tab.anticipo_info?{id:tab.anticipo_info.id||'',forma:tab.anticipo_info.forma||'',fecha:tab.anticipo_info.fecha||''}:null,
+    entrega_despues:!!tab.entrega_despues,
     id_paga:tab.pink.paga||'',puntos_canjeados:ptsCanje,id_canje:ptsCanje>0?tab.pink.paga:'',
   };
   if(tab.consent)payload.id_consent=tab.consent.id;   // el servidor escribe el número de nota en su expediente
@@ -1427,7 +1484,7 @@ async function confirmarEnvio(){
   try{
     const res=await fetch(AS_URL,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(payload),redirect:'follow'});
     const json=await res.json();
-    if(json.ok){tab.registrada=true;tab.prenota='';ligarVisitasNota(tab,json.data.nota);ligarPedidoNota(tab,json.data.nota);ligarCitaNota(tab,json.data.nota);mostrarExito(json.data.nota,tab.emails_nota);guardarAvanceNota();}
+    if(json.ok){tab.registrada=true;tab.prenota='';ligarVisitasNota(tab,json.data.nota);ligarPedidoNota(tab,json.data.nota);ligarCitaNota(tab,json.data.nota);mostrarExito(json.data.nota,tab.emails_nota,payload);guardarAvanceNota();}
     else throw new Error(json.error||'Error del servidor');
   }catch(e){toast('❌ Error: '+e.message);}
   finally{btn.disabled=false;btn.textContent='Registrar Nota ✨';}
@@ -1443,7 +1500,12 @@ function buildPreviewHTML(data){
       <td style="padding:7px 5px;border-bottom:1px solid #fce7f3;text-align:right;font-weight:700;color:#be185d;font-size:12px;">$${fmtN(item.importe)}</td>
     </tr>`;
   }).join('');
-  const pagoHtml=data.pagos.length===1?data.pagos[0].tipo:data.pagos.map(p=>`${p.tipo}: $${fmtN(p.monto)}`).join(' · ');
+  const pagado=r2(data.pagos.reduce((s,p)=>s+p.monto,0)),debe=r2(Math.max(0,data.total-data.anticipo)-pagado)<0.5?0:r2(Math.max(0,data.total-data.anticipo)-pagado);
+  const otroDia=data.pagos.some(p=>p.fecha&&p.fecha!==data.fecha);
+  const pagoHtml=!data.pagos.length?(debe?'Sin pago todavía':''):data.pagos.length===1&&!debe&&!otroDia?data.pagos[0].tipo
+    :data.pagos.map(p=>`${p.tipo}: $${fmtN(p.monto)}${p.fecha&&p.fecha!==data.fecha?' ('+fechaCorta(p.fecha)+(p.aprox?' aprox.':'')+')':''}`).join(' · ');
+  const quedaHtml=(debe?`<div style="margin-top:8px;padding:8px 10px;border-radius:10px;background:#fff4dc;color:#7a4d00;font-size:13px;font-weight:700;display:flex;justify-content:space-between"><span>Queda debiendo</span><span>$${fmtN(debe)}</span></div>`:'')
+    +(data.entrega_despues?'<div style="margin-top:8px;padding:8px 10px;border-radius:10px;background:#e8f5f2;color:#1d6f61;font-size:13px;font-weight:700">📦 Se entrega después</div>':'');
   const totalSection=data.anticipo>0
     ?`<div style="font-size:11px;color:#9ca3af;">Total: $${fmtN(data.total)}</div>
       <div style="font-size:11px;color:#15803d;">Anticipo: −$${fmtN(data.anticipo)}</div>
@@ -1480,6 +1542,7 @@ function buildPreviewHTML(data){
       <div style="font-size:11px;color:#6b7280;">${esc(pagoHtml)}</div>
       <div style="text-align:right;">${totalSection}</div>
     </div>
+    ${quedaHtml}
     ${data.comentarios&&data.comentarios!=='-'?`<div style="font-size:11px;color:#9ca3af;margin-top:6px;font-style:italic;">${esc(data.comentarios)}</div>`:''}
   </div>
   ${pinkPreviewHTML(data)}
@@ -1488,12 +1551,13 @@ function buildPreviewHTML(data){
     <div style="font-size:11px;color:#9ca3af;">📋 Manual: ${mismos?'mismos correos':emailsManual.map(e=>esc(e)).join(', ')}</div>`:'<div style="font-size:11px;color:#9ca3af;">✉️ Sin correo: solo copia al estudio</div>'}
   </div>`;
 }
-function mostrarExito(notaNum,emailsNota){
+function mostrarExito(notaNum,emailsNota,p){
   document.getElementById('s-nota').textContent=notaNum;
   const txt=emailsNota&&emailsNota.length
     ?`Registrada correctamente.\nNota enviada a:\n${emailsNota.join('\n')}\ny a yiyi.pash@gmail.com ✅`
     :'Registrada correctamente.\nCopia enviada a yiyi.pash@gmail.com ✅';
-  document.getElementById('s-msg').textContent=txt;
+  const debe=p?r2(Math.max(0,p.total-p.anticipo)-p.pagos.reduce((s,x)=>s+x.monto,0)):0;
+  document.getElementById('s-msg').textContent=txt+(p&&p.entrega_despues?'\n\n📦 Quedó en Por entregar'+(debe>=0.5?' (faltan $'+fmtN(debe)+')':'')+'.':debe>=0.5?'\n\n💰 Quedó en Deben: $'+fmtN(debe)+'.':'');
   document.getElementById('success-overlay').style.display='flex';
   cargarPorCobrar();
 }

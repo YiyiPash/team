@@ -162,7 +162,7 @@ async function buscar(){
       :d.notas.length?($('q').value.trim()?'':'Notas de hoy'):($('q').value.trim()?'No encontré notas de hoy con esa búsqueda.':'Hoy todavía no hay notas.');
     esDueno=!!d.dueno;
     // Luis (22/11): en la lista, los montos solo los ven los dueños
-    $('notas').innerHTML=d.notas.map(n=>'<button class="nota" type="button" data-id="'+esc(n.id)+'"><span><b>'+esc(n.id)+' · '+esc(n.nombre)+'</b><small>'+esc(fechaTxt(n.fecha))+' · '+esc(n.lugar)+'</small></span><span class="der">'+(n.estado==='Anulada'?'<span class="pill">Anulada</span>':n.total!==null&&n.total!==undefined?esc(dinero(n.total)):'')+'</span></button>').join('');
+    $('notas').innerHTML=d.notas.map(n=>'<button class="nota" type="button" data-id="'+esc(n.id)+'"><span><b>'+esc(n.id)+' · '+esc(n.nombre)+'</b><small>'+esc(fechaTxt(n.fecha))+' · '+esc(n.lugar)+'</small></span><span class="der">'+(n.estado==='Anulada'?'<span class="pill">Anulada</span>':(n.por_entregar?'<span class="pill ambar">Por entregar</span> ':n.debe?'<span class="pill ambar">Debe</span> ':'')+(n.total!==null&&n.total!==undefined?esc(dinero(n.total)):''))+'</span></button>').join('');
   }catch(x){if(mio===turno){$('estado').textContent='';error('eLista',x.message);}}
 }
 function pintar(n,msg){
@@ -174,9 +174,9 @@ function pintar(n,msg){
     +'<p class="mu" style="margin:0">'+esc([fechaTxt(n.fecha),n.lugar,n.elaboro?'elaboró '+n.elaboro:'',n.id_clienta].filter(Boolean).join(' · '))+'</p>'
     +n.items.map(i=>'<div class="fila"><span>'+esc(i.cantidad)+' × '+esc(i.descripcion)+(i.artista&&i.artista!=='-'?' <small class="mu">('+esc(i.artista)+')</small>':'')+'</span><span>'+esc(dinero(i.importe))+'</span></div>').join('')
     +'<div class="fila"><b>Total</b><b>'+esc(dinero(n.total))+'</b></div>'
-    +(n.anticipo?'<div class="fila"><span>Anticipo</span><span>'+esc(dinero(n.anticipo))+'</span></div>':'')
-    +n.pagos.map(p=>'<div class="fila"><span>'+esc(p.tipo)+'</span><span>'+esc(dinero(p.monto))+'</span></div>').join('')
+    +pagosHTML(n)
     +(n.comentarios&&n.comentarios!=='-'?'<p class="mu" style="margin:0">'+esc(n.comentarios)+'</p>':'');
+  if($('bDespues'))$('bDespues').onclick=marcarDespues;
   pintarClienta(n);
   $('cConsent').hidden=anulada||!/^D-/.test(n.id);$('vLigarCons').hidden=true;$('vLigarCons').innerHTML='';$('bLigarCons').hidden=false;error('eLiga','');
   $('fCorregir').hidden=anulada;$('fAnular').hidden=anulada||!/^D-/.test(n.id);
@@ -191,8 +191,24 @@ function pintar(n,msg){
   scrollTo(0,0);
 }
 let AV=null;
+// Pagos y entregas (21/12): cada pago con su fecha, lo que debe y si falta entregarla. Se registran en pendientes.html.
+function pagosHTML(n){
+  const s=n.situacion||{},anulada=n.estado==='Anulada';
+  const filas=(n.pagos_det||[]).filter(p=>!p.anulado).map(p=>'<div class="fila"><span>'+(p.origen==='Anticipo'?'Anticipo'+(p.forma?' ('+esc(p.forma.toLowerCase())+')':''):esc(p.forma))
+    +(p.fecha&&p.fecha!==n.fecha?' <small class="mu">'+esc(fechaTxt(p.fecha))+(p.aprox?' aprox.':'')+'</small>':'')+'</span><span>'+esc(dinero(p.monto))+'</span></div>').join('');
+  if(anulada||!/^D-/.test(n.id))return filas;
+  return filas+(s.debe?'<div class="fila"><b style="color:var(--bad)">Debe'+(s.dijo_paga?' <small>· dijo que paga el '+esc(fechaTxt(s.dijo_paga))+'</small>':'')+'</b><b style="color:var(--bad)">'+esc(dinero(s.debe))+'</b></div>':'')
+    +(s.por_entregar?'<p style="margin:0"><span class="pill ambar">Por entregar</span></p>':'')
+    +'<a class="btn sec" style="text-align:center;text-decoration:none" href="pendientes.html#ver='+encodeURIComponent(n.id)+'">'+(s.debe?'Registrar pago':'Pagos y entrega')+(s.debe&&s.por_entregar?' o entrega':'')+'</a>'
+    +(s.por_entregar?'':'<button class="btn sec" type="button" id="bDespues">📦 Todavía no se la lleva</button>');
+}
+async function marcarDespues(){
+  const b=$('bDespues'),id=actual.id;b.disabled=true;
+  try{await api('consent_pag_entregar',{id,deshacer:true});pintar(await api('consent_nota_detalle',{id}),'Listo: la nota '+id+' quedó en Por entregar.');}
+  catch(x){b.disabled=false;$('aviso').textContent=x.message;$('aviso').hidden=false;scrollTo(0,0);}
+}
 const CAMPO={Nombre_Clienta:'nombre',Email_Clienta:'correo de la nota','Correos manual':'correo del manual',Punto_Venta:'lugar',Comentarios:'comentarios',
-  Pago_Efectivo:'efectivo',Pago_Transferencia:'transferencia',Pago_Tarjeta:'tarjeta',ID_Elaboro:'quién hizo la nota',Alias_Elaboro:'quién hizo la nota (nombre)',Fecha:'fecha','Fecha en Pink Club':'fecha en el Pink Club'};
+  Pago_Efectivo:'efectivo',Pago_Transferencia:'transferencia',Pago_Tarjeta:'tarjeta',ID_Elaboro:'quién hizo la nota',Alias_Elaboro:'quién hizo la nota (nombre)',Fecha:'fecha','Fecha en Pink Club':'fecha en el Pink Club',Entrega:'entrega'};
 // Corregir todo (22/11): lugar, quién hizo la nota, artista de cada renglón, forma de pago, comentarios y (solo dueños) la fecha
 const opcion=(v,t,sel)=>'<option value="'+esc(v)+'"'+(sel?' selected':'')+'>'+esc(t)+'</option>';
 function llenarCorregir(n){
