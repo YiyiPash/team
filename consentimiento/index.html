@@ -320,7 +320,7 @@ a.where{text-decoration:none;color:var(--accent);font-weight:600}
         <p class="dice">"Estos son tus datos, ¿los confirmas?"</p>
         <dl class="summary" id="resumen"></dl>
         <div class="acepta" id="aceptas"></div>
-        <div class="pasobtns"><button class="btn sec small" type="button" id="btnCorregir">Corregir</button><button class="btn sec small" type="button" id="btnZonas">✏️ Cambiar zonas</button></div>
+        <div class="pasobtns"><button class="btn sec small" type="button" id="btnCorregir">Corregir</button><button class="btn sec small" type="button" id="btnZonas">✏️ Zonas y quién perfora</button></div>
       </div>
       <div class="paso"><h3><span class="n">2</span>El material que se usa</h3>
         <p class="dice">"Aquí viene el material, nuevo, cerrado y estéril."</p>
@@ -420,7 +420,8 @@ a.where{text-decoration:none;color:var(--accent);font-weight:600}
 <div class="sheet" id="zSheet" hidden>
   <div class="sheet-in" role="dialog" aria-modal="true" aria-labelledby="zTit">
     <h2 id="zTit">Zonas</h2>
-    <p class="hint" style="margin:0">Cambia la zona o el lado de cada una. Si no cambia nada, solo confirma.</p>
+    <p class="hint" style="margin:0">Cambia la zona o el lado de cada una, o quién perfora. Si no cambia nada, solo confirma.</p>
+    <label class="f" style="margin:0">¿Quién perfora?<select id="zPerf"></select></label>
     <div class="zlista" id="zLista"></div>
     <button class="btn sec" type="button" id="zAgregar">+ Agregar zona</button>
     <p class="err" id="zErr" style="margin:0"></p>
@@ -1398,7 +1399,9 @@ $('nfOk').onclick=async()=>{
 let zTmp=[];
 $('btnZonas').onclick=()=>{
   if(esTat()){show(2);return $('secServicio').scrollIntoView({block:'start'});}   // tatuaje: su sección del formulario; "Listo" regresa a la firma
-  zTmp=S.perfos.map(p=>({...p}));$('zErr').textContent='';pintarZLista();$('zSheet').hidden=false;
+  zTmp=S.perfos.map(p=>({...p}));$('zErr').textContent='';pintarZLista();
+  $('zPerf').innerHTML=$('perforadora').innerHTML;$('zPerf').value=$('perforadora').value;   // 13/12: también se cambia quién perfora
+  $('zSheet').hidden=false;
 };
 function zOpts(sel){
   const g=[...new Set(CFG.zonas.map(z=>z.g))];
@@ -1430,6 +1433,8 @@ $('zOk').onclick=()=>{
   const i=zTmp.findIndex(p=>!p.zona.trim()),j=-1;   // el lado es opcional
   if(i>=0)return $('zErr').textContent='Elige o escribe la zona '+(i+1)+'.';
   if(j>=0)return $('zErr').textContent='Elige el lado de: '+zTmp[j].zona+'.';
+  if(!$('zPerf').value)return $('zErr').textContent='Elige quién perfora.';
+  $('perforadora').value=$('zPerf').value;
   S.perfos=zTmp;$('zSheet').hidden=true;renderResumen();guardarBorrador();toast('Zonas confirmadas');
 };
 $('zSheet').onclick=e=>{if(e.target===$('zSheet'))$('zSheet').hidden=true;};
