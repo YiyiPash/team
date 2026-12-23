@@ -26,6 +26,14 @@ h1{font-weight:700;font-size:23px;line-height:1.2;color:var(--k-b82a6c,#b82a6c);
 h2{margin:0;font-size:19px;color:var(--k-1d4f80,#1d4f80)}
 h3{margin:0;font-size:15.5px;color:var(--c)}
 .mu{font-size:13px;color:var(--mu);margin:0}
+/* Canceladas o no vinieron: renglón que se abre (22/12) */
+.bajas summary{display:inline-flex;align-items:center;gap:8px;min-height:44px;cursor:pointer;list-style:none;font-size:13px;font-weight:700;color:var(--mu)}
+.bajas summary::-webkit-details-marker{display:none}
+.bajas summary::before{content:'';width:7px;height:7px;margin:0 3px;border-right:2px solid;border-bottom:2px solid;transform:rotate(-45deg);transition:transform .15s}
+.bajas[open] summary::before{transform:rotate(45deg)}
+.bajaf{display:flex;align-items:baseline;gap:10px;width:100%;min-height:44px;padding:11px 4px;background:none;border:0;border-top:1px solid var(--line);font:inherit;font-size:14px;color:var(--fg);text-align:left;cursor:pointer}
+.bajaf s{flex:none;max-width:45%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bajaf small{flex:1;min-width:0;font-size:13px;color:var(--mu);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .err{color:var(--bad);font-size:13.5px;margin:0;background:var(--surface,#fff);border:1.5px solid #f3b4b8;border-radius:12px;padding:10px 12px}
 .ok{color:var(--ok);font-size:13.5px;margin:0;background:var(--surface,#fff);border:1.5px solid #bfe3cf;border-radius:12px;padding:10px 12px;font-weight:600}
 .cab{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
@@ -417,7 +425,10 @@ function pintarDia(){
   }).join('')||`<div class="vacio">${dia.atiende?'Sin citas.':esc(D.artista.alias)+' no tiene horario este día.'+(D.puede.horarios?' Ábrelo en Horarios.':'')+(D.puede.agendar?' También puedes agendar fuera de horario.':'')}</div>`;
   $('bBloqDia').hidden=!(D.puede.horarios&&dia.atiende);
   const bajas=dia.citas.filter(c=>!activa(c));
-  $('bajas').innerHTML=bajas.length?'<p class="mu" style="font-weight:700">Canceladas o no vinieron</p>'+bajas.map(c=>filaCita(c)).join(''):'';
+  // 22/12: cerradas en un renglón; al abrir, una línea por cita (el detalle completo sale al tocarla)
+  const abierta=$('bajas').dataset.dia===sel&&!!$('bajas').querySelector('details[open]');
+  $('bajas').dataset.dia=sel;
+  $('bajas').innerHTML=bajas.length?`<details class="bajas"${abierta?' open':''}><summary>Canceladas o no vinieron (${bajas.length})</summary>${bajas.map(c=>`<button class="bajaf" type="button" data-id="${esc(c.id)}"><b>${ver(c.hora)}</b><s>${esc(c.nombre)}</s><small>${esc(c.estado)}${c.motivo?' · '+esc(c.motivo):''}</small></button>`).join('')}</details>`:'';
   if(!$('pLibres').hidden)textoLibres();
 }
 function textoLibres(){
