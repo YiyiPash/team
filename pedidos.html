@@ -137,11 +137,16 @@ const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&g
 const leer=k=>{try{return localStorage.getItem(k)||'';}catch(e){return '';}};
 const pesos=n=>n===''||n===null||n===undefined?'—':'$'+Number(n||0).toLocaleString('es-MX',{maximumFractionDigits:2});
 const fechaTxt=iso=>iso?iso.slice(8,10)+'/'+iso.slice(5,7):'';
+// Código único de cada envío (24/12): si el celular manda lo mismo dos veces, o se vuelve a tocar igual tras un corte de internet, el servidor no lo repite
+const nuevoEnvio=()=>Date.now().toString(36)+Math.random().toString(36).slice(2),ENVIOS={};
 async function api(action,data,texto){
+  const llave=action+JSON.stringify(data||{});
+  if(!ENVIOS[llave]||Date.now()-ENVIOS[llave].t>6e5)ENVIOS[llave]={id:nuevoEnvio(),t:Date.now()};
   if(texto){$('cargador-txt').textContent=texto;$('cargador').hidden=false;}
   try{
-    const res=await fetch(AS_URL,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(Object.assign({action,clave:leer('yp_pink_clave')},data||{})),redirect:'follow'});
+    const res=await fetch(AS_URL,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(Object.assign({action,clave:leer('yp_pink_clave'),id_envio:ENVIOS[llave].id},data||{})),redirect:'follow'});
     const j=await res.json();
+    delete ENVIOS[llave];   // el servidor ya contestó: lo siguiente es otro envío
     if(!j.ok)throw new Error(j.error||'Error del servidor');
     return j.data;
   }finally{if(texto)$('cargador').hidden=true;}
@@ -245,7 +250,7 @@ $('hVer').addEventListener('click',e=>{if(e.target.id==='hVer')cerrarVer();});
 
 // ── Nuevo / corregir ──
 async function abrirForm(p){
-  F={id:p?p.id:'',lugar:p?p.lugar:'',cli:p&&p.id_clienta?{id:p.id_clienta,apodo:p.nombre}:null};
+  F={id:p?p.id:'',envio:nuevoEnvio(),lugar:p?p.lugar:'',cli:p&&p.id_clienta?{id:p.id_clienta,apodo:p.nombre}:null};
   $('fTit').textContent=p?'Editar '+p.id:'Nuevo pedido';
   $('fErr').hidden=true;$('cliQ').value='';$('cliRes').innerHTML='';
   $('fNombre').value=p&&!p.id_clienta?p.nombre:'';$('fWa').value=p?p.whatsapp:'';
@@ -284,7 +289,7 @@ $('form').addEventListener('submit',async e=>{
   if(Number(pedido.anticipo)>0&&!pedido.forma_anticipo){$('fForma').focus();return err('¿Cómo pagó el anticipo?');}
   const fotos=YP.fotos($('fFoto'));
   try{
-    let r=await api('consent_ped_guardar',{id:F.id,pedido},'Guardando el pedido…');
+    let r=await api('consent_ped_guardar',{id:F.id,id_envio:F.envio,pedido},'Guardando el pedido…');
     for(const f of fotos)r=await api('consent_ped_foto',{id:r.guardado,foto:await reducir(f)},'Subiendo la foto…');
     D=r;$('hForm').hidden=true;estado=D.pedidos.find(p=>p.id===r.guardado)?.estado||estado;pintar();
     okMsg((F.id?(r.sin_cambios?'Sin cambios en ':'Guardado ✓ '):'Pedido anotado ✓ ')+r.guardado);scrollTo(0,0);

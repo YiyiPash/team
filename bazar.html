@@ -93,11 +93,16 @@ const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&g
 const leer=k=>{try{return localStorage.getItem(k)||'';}catch(e){return '';}};
 const norm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
 const pesos=n=>'$'+Number(n||0).toLocaleString('es-MX',{maximumFractionDigits:2});
+// Código único de cada envío (24/12): si el celular manda lo mismo dos veces, o se vuelve a tocar igual tras un corte de internet, el servidor no lo repite
+const nuevoEnvio=()=>Date.now().toString(36)+Math.random().toString(36).slice(2),ENVIOS={};
 async function api(action,data,texto){
+  const llave=action+JSON.stringify(data||{});
+  if(!ENVIOS[llave]||Date.now()-ENVIOS[llave].t>6e5)ENVIOS[llave]={id:nuevoEnvio(),t:Date.now()};
   if(texto){$('cargador-txt').textContent=texto;$('cargador').hidden=false;}
   try{
-    const res=await fetch(AS_URL,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(Object.assign({action,clave:leer('yp_pink_clave')},data||{})),redirect:'follow'});
+    const res=await fetch(AS_URL,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(Object.assign({action,clave:leer('yp_pink_clave'),id_envio:ENVIOS[llave].id},data||{})),redirect:'follow'});
     const j=await res.json();
+    delete ENVIOS[llave];   // el servidor ya contestó: lo siguiente es otro envío
     if(!j.ok)throw new Error(j.error||'Error del servidor');
     return j.data;
   }finally{if(texto)$('cargador').hidden=true;}
@@ -167,7 +172,8 @@ $('hVer').addEventListener('click',e=>{if(e.target.id==='hVer'){$('hVer').hidden
 let otra=false;
 $('nOtra').addEventListener('click',()=>{otra=true;});
 $('bNuevo').onclick=()=>{okMsg('');abrirNuevo();};
-function abrirNuevo(){YP.fotosLimpiar($('nFoto'));['nPrecio','nNombre','nNotas'].forEach(i=>$(i).value='');$('nErr').hidden=true;$('hNuevo').hidden=false;}
+let envioNuevo='';
+function abrirNuevo(){envioNuevo=nuevoEnvio();YP.fotosLimpiar($('nFoto'));['nPrecio','nNombre','nNotas'].forEach(i=>$(i).value='');$('nErr').hidden=true;$('hNuevo').hidden=false;}
 $('nCancelar').onclick=()=>{$('hNuevo').hidden=true;};
 $('form').addEventListener('submit',async e=>{
   e.preventDefault();const seguir=otra;otra=false;
@@ -176,7 +182,7 @@ $('form').addEventListener('submit',async e=>{
   if(!precio){$('nPrecio').focus();return err('Escribe el precio.');}
   if(!fotos.length&&!nombre)return err('Toma la foto o escribe qué es.');
   try{
-    D=await api('consent_bz_guardar',{rapido:{foto:fotos.length?await reducir(fotos[fotos.length-1]):'',precio,nombre,notas:$('nNotas').value.trim()}},'Guardando…');
+    D=await api('consent_bz_guardar',{id_envio:envioNuevo,rapido:{foto:fotos.length?await reducir(fotos[fotos.length-1]):'',precio,nombre,notas:$('nNotas').value.trim()}},'Guardando…');
     guardarCache();pintar();okMsg('Guardado ✓ '+D.guardado+' · '+pesos(precio));
     if(seguir)abrirNuevo();else $('hNuevo').hidden=true;
   }catch(x){err(x.message);}

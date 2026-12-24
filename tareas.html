@@ -220,11 +220,16 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const leer=k=>{try{return localStorage.getItem(k)||'';}catch(e){return '';}};
 const ss={get:k=>{try{return sessionStorage.getItem(k);}catch(e){return null;}},set:(k,v)=>{try{sessionStorage.setItem(k,v);}catch(e){}}};
+// Código único de cada envío (24/12): si el celular manda lo mismo dos veces, o se vuelve a tocar igual tras un corte de internet, el servidor no lo repite
+const nuevoEnvio=()=>Date.now().toString(36)+Math.random().toString(36).slice(2),ENVIOS={};
 async function api(action,data,texto){
+  const llave=action+JSON.stringify(data||{});
+  if(!ENVIOS[llave]||Date.now()-ENVIOS[llave].t>6e5)ENVIOS[llave]={id:nuevoEnvio(),t:Date.now()};
   if(texto){$('cargador-txt').textContent=texto;$('cargador').hidden=false;}
   try{
-    const res=await fetch(AS_URL,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(Object.assign({action,clave:leer('yp_pink_clave')},data||{})),redirect:'follow'});
+    const res=await fetch(AS_URL,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(Object.assign({action,clave:leer('yp_pink_clave'),id_envio:ENVIOS[llave].id},data||{})),redirect:'follow'});
     const j=await res.json();
+    delete ENVIOS[llave];   // el servidor ya contestó: lo siguiente es otro envío
     if(!j.ok)throw new Error(j.error||'Error del servidor');
     return j.data;
   }finally{if(texto)$('cargador').hidden=true;}
@@ -444,7 +449,7 @@ $('vista').addEventListener('change',e=>{const x=e.target;if(x.dataset.ai!==unde
 let F=null;   // { id, t (si edita), prio, bloque, par, prox, resp, area, fecha }
 const PRIOS=['Alta','Media','Baja'];
 function abrirForm(t,base){
-  F={id:t?t.id:'',t:t||null};
+  F={id:t?t.id:'',envio:nuevoEnvio(),t:t||null};
   const b=Object.assign({titulo:'',fecha:dia&&vista==='hoy'?dia:D.hoy,id_responsable:D.yo.id,area:areaFil||ss.get('yp_tar_ultima_area')||'',subarea:'',entrega:'',hora:'',bloque:'',minutos:'',repite:'No',prioridad:'Media',id_proyecto:'',despues_de:'',ligado_tipo:'',ligado_id:'',liga:'',notas:'',a_la_par:false,proximo_paso:false},base||{},t||{});
   const areas=D.areas.filter(a=>a.puede_crear||(t&&a.area===t.area));
   if(!areas.some(a=>a.area===b.area))b.area=(areas[0]||{}).area||'';
@@ -532,7 +537,7 @@ $('fT').addEventListener('submit',async e=>{
   if(tarea.liga&&!/^https?:\/\//i.test(tarea.liga)){verDet('liga');$('tLiga').focus();return err('La liga debe empezar con https://');}
   const fotos=YP.fotos($('tFoto'));
   try{
-    let r=await api('consent_tar_guardar',{id:F.id,tarea},'Guardando…');
+    let r=await api('consent_tar_guardar',{id:F.id,id_envio:F.envio,tarea},'Guardando…');
     for(const f of fotos)await api('consent_tar_foto',{id:r.guardado,foto:await reducir(f)},'Subiendo la foto…');
     try{localStorage.setItem('yp_tar_x','1');}catch(x){}
     ss.set('yp_tar_ultima_area',tarea.area);
@@ -727,14 +732,14 @@ function pintarPryForm(base){
     <div class="dos"><label class="l" for="pResp">Responsable<select id="pResp">${D.personas.map(x=>`<option value="${x.id}" ${x.id===b.id_responsable?'selected':''}>${esc(x.usuario)}</option>`).join('')}</select></label>
     <label class="l" for="pMeta">Fecha meta<input type="date" id="pMeta" value="${esc(b.meta||'')}"></label></div>
     <p class="err" id="pErr" hidden></p><button class="btn mor" type="submit">Guardar proyecto</button></form>`;
-  P_IDEA=(base&&base.id_idea)||'';
+  P_IDEA=(base&&base.id_idea)||'';P_ENVIO=nuevoEnvio();
   mostrar('hPry');setTimeout(()=>$('pNom').focus(),50);
 }
-let P_IDEA='';
+let P_IDEA='',P_ENVIO='';
 async function guardarPry(extra){
   const pe=$('pErr'),err=m=>{pe.textContent=msg(m);pe.hidden=false;};
   const proyecto=Object.assign(P?{nombre:P.nombre,para_que:P.para_que,id_responsable:P.id_responsable,meta:P.meta}:{},extra||{});
-  try{const r=await api('consent_tar_proyecto',{id:P?P.id:'',proyecto},'Guardando…');D=r;J=null;pintar();okMsg('Proyecto guardado ✓');abrirPry(r.guardado);}catch(x){err(x.message);}
+  try{const r=await api('consent_tar_proyecto',Object.assign({id:P?P.id:'',proyecto},P?{}:{id_envio:P_ENVIO}),'Guardando…');D=r;J=null;pintar();okMsg('Proyecto guardado ✓');abrirPry(r.guardado);}catch(x){err(x.message);}
 }
 $('pry').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
@@ -753,11 +758,12 @@ $('pry').addEventListener('submit',e=>{
 });
 
 // ── Ideas ──
-function abrirIdea(){$('iTexto').value='';$('iArea').innerHTML='<option value="">Sin área</option>'+D.areas.map(a=>`<option>${esc(a.area)}</option>`).join('');$('iErr').hidden=true;mostrar('hIdea');setTimeout(()=>$('iTexto').focus(),50);}
+let I_ENVIO='';
+function abrirIdea(){I_ENVIO=nuevoEnvio();$('iTexto').value='';$('iArea').innerHTML='<option value="">Sin área</option>'+D.areas.map(a=>`<option>${esc(a.area)}</option>`).join('');$('iErr').hidden=true;mostrar('hIdea');setTimeout(()=>$('iTexto').focus(),50);}
 $('fIdea').addEventListener('submit',async e=>{
   e.preventDefault();const texto=$('iTexto').value.trim();
   if(!texto){$('iTexto').focus();$('iErr').textContent='Escribe la idea.';$('iErr').hidden=false;return;}
-  try{D=await api('consent_tar_idea',{texto,area:$('iArea').value},'Guardando la idea…');J=null;$('hIdea').hidden=true;pintar();okMsg('Idea guardada 💡');}catch(x){$('iErr').textContent=msg(x.message);$('iErr').hidden=false;}
+  try{D=await api('consent_tar_idea',{id_envio:I_ENVIO,texto,area:$('iArea').value},'Guardando la idea…');J=null;$('hIdea').hidden=true;pintar();okMsg('Idea guardada 💡');}catch(x){$('iErr').textContent=msg(x.message);$('iErr').hidden=false;}
 });
 async function decidirIdea(b){
   const id=b.dataset.id,i=D.ideas.find(x=>x.id===id),q=b.dataset.idea;
@@ -794,7 +800,7 @@ $('vista').addEventListener('submit',async e=>{
   const acuerdos=JF.acuerdos.map(a=>Object.assign({},a,{titulo:a.titulo.trim()})).filter(a=>a.titulo);
   const notas=JF.notas.trim();
   if(!notas&&!acuerdos.length){$('jErr').textContent='Escribe las notas o al menos una tarea de la junta.';$('jErr').hidden=false;return;}
-  try{J=await api('consent_tar_junta_guardar',{asistentes,notas,acuerdos},'Guardando la junta…');JF={asis:null,notas:'',acuerdos:[]};D=await api('consent_tar_datos',{});pintar();okMsg(J.aviso||'Junta guardada ✓');scrollTo(0,0);}
+  try{J=await api('consent_tar_junta_guardar',{id_envio:JF.envio||(JF.envio=nuevoEnvio()),asistentes,notas,acuerdos},'Guardando la junta…');JF={asis:null,notas:'',acuerdos:[]};D=await api('consent_tar_datos',{});pintar();okMsg(J.aviso||'Junta guardada ✓');scrollTo(0,0);}
   catch(x){$('jErr').textContent=msg(x.message);$('jErr').hidden=false;}
 });
 document.querySelectorAll('.capa').forEach(c=>c.addEventListener('click',e=>{if(e.target===c){c.hidden=true;}else if(e.target.closest('[data-cerrar]')&&c.id!=='hVer'&&c.id!=='hPry'&&c.id!=='hHecha')c.hidden=true;}));
