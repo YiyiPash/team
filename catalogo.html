@@ -200,7 +200,7 @@ function siguienteCodigo(pref){
 }
 function abrir(cod){
   const i=cod?lista().find(x=>x.codigo===cod):null;
-  E={nuevo:!i,item:i,tipo,fotoQuitar:false};
+  E={nuevo:!i,item:i,tipo,fotoQuitar:false,envio:Date.now().toString(36)+Math.random().toString(36).slice(2)};   // `envio`: si el alta llega dos veces, no se repite
   eError('');$('conf').hidden=true;$('eBtns').hidden=false;
   $('eTit').textContent=i?i.nombre:(tipo==='P'?'Producto nuevo':'Servicio nuevo');
   $('eSub').innerHTML=i?`<span class="cod">${esc(i.codigo)}</span> · ${esc(i.categoria||i.cat)}${i.activo?'':' · <b>De baja</b>'}${i.actualizado?' · último cambio '+esc(i.actualizado)+(i.por?' por '+esc(i.por):''):''}`:'El código lo pone el sistema y ya no cambia.';
@@ -267,7 +267,7 @@ $('form').addEventListener('submit',e=>{
   $('cSi').onclick=()=>guardar(c,fotos);
 });
 async function guardar(c,fotos){
-  const cuerpo={tipo,campos:c};
+  const cuerpo={tipo,campos:c,id_envio:E.envio};
   if(E.nuevo&&E.bzr)cuerpo.bzr=E.bzr;   // viene de Bazar: ese precio rápido queda "Pasado" y su foto pasa al producto
   if(E.nuevo){const v=$('cat').value;if(v==='__nueva')cuerpo.cat_nueva={cod:$('catCod').value,nombre:$('catNom').value.trim()};else cuerpo.cat=v;}
   else{cuerpo.codigo=E.item.codigo;cuerpo.antes={};CAMPOS[tipo].forEach(k=>cuerpo.antes[k]=E.item[k]);}
@@ -276,7 +276,7 @@ async function guardar(c,fotos){
     const cod=r.guardado;
     if(fotos.length||E.fotoQuitar){
       const foto=fotos.length?await reducir(fotos[fotos.length-1]):'';
-      const f=await api('consent_cat_foto',{tipo,codigo:cod,foto},'Subiendo la foto…');
+      const f=await api('consent_cat_foto',{id_envio:E.envio+'f'+foto.length,tipo,codigo:cod,foto},'Subiendo la foto…');
       if(f.id&&f.mini){minis[f.id]=f.mini;}
       r=await api('consent_cat_lista',{});
     }

@@ -1575,7 +1575,7 @@ const fmtF_VN=iso=>iso?new Date(iso+'T12:00').toLocaleDateString('es-MX',{day:'n
 const zonaTxt_VN=p=>p.zona+(p.lado&&p.lado!=='Centro'?' '+p.lado.toLowerCase():'');
 async function abrirVisitaNota(id){
   const ov=document.getElementById('visita-overlay'),el=document.getElementById('vn-cont');
-  VN={id,d:null,estado:'',av:null};ov.style.display='block';ov.scrollTop=0;
+  VN={id,d:null,estado:'',av:null,envio:Date.now().toString(36)+Math.random().toString(36).slice(2)};ov.style.display='block';ov.scrollTop=0;
   el.innerHTML='<p class="vn-mu">Cargando su expediente…</p>';
   try{VN.d=await pinkApi('consent_expediente',{id});pintarVisitaNota();}
   catch(e){el.innerHTML=`<p class="vn-err">${esc(e.message)}</p>`;}
@@ -1617,16 +1617,16 @@ async function guardarVisitaNota(){
   const tab=getTab();saveCurrentForm();
   b.disabled=true;b.textContent='Guardando…';err.textContent='';
   try{
-    const r=await pinkApi('consent_visita',{id_clienta:VN.id,tipo:document.getElementById('vnTipo').value,obs,estado:VN.estado,accion,dias,
+    const r=await pinkApi('consent_visita',{id_envio:VN.envio,id_clienta:VN.id,tipo:document.getElementById('vnTipo').value,obs,estado:VN.estado,accion,dias,
       perfos:[...document.querySelectorAll('#vn-form .vn-checks input:checked')].map(i=>i.value),
       atiende:{id:tab.elaboro.id||'',alias:tab.elaboro.alias||''}});
     const fotos=YP.fotos(document.getElementById('vnFotos'));
     for(let i=0;i<fotos.length;i++){b.textContent=`Subiendo foto ${i+1} de ${fotos.length}…`;
-      await pinkApi('consent_foto',{id_visita:r.id_visita,foto:await reducirFoto_VN(fotos[i])});}
+      const foto=await reducirFoto_VN(fotos[i]);await pinkApi('consent_foto',{id_envio:VN.envio+'f'+i+'_'+foto.length,id_visita:r.id_visita,foto});}
     if(VN.av)VN.av.borrar();
     tab.visitas=(tab.visitas||[]).concat(r.id_visita);guardarAvanceNota();renderPink();
     cerrarVisitaNota();toast('🩺 Visita anotada en el expediente'+(r.fecha_proxima?' · recordatorio el '+fmtF_VN(r.fecha_proxima):''));
-  }catch(e){err.textContent='No se guardó: '+e.message;}
+  }catch(e){const m=e.message;err.textContent=/Failed to fetch|NetworkError|Load failed/i.test(m)?'No hay conexión. Revisa el internet y toca Guardar otra vez; no se repite.':'No se guardó: '+m;}
   finally{b.disabled=false;b.textContent='Guardar en el expediente';}
 }
 // Al registrar la nota: la visita queda con su número

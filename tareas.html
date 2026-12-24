@@ -538,7 +538,7 @@ $('fT').addEventListener('submit',async e=>{
   const fotos=YP.fotos($('tFoto'));
   try{
     let r=await api('consent_tar_guardar',{id:F.id,id_envio:F.envio,tarea},'Guardando…');
-    for(const f of fotos)await api('consent_tar_foto',{id:r.guardado,foto:await reducir(f)},'Subiendo la foto…');
+    for(let i=0;i<fotos.length;i++){const foto=await reducir(fotos[i]);await api('consent_tar_foto',{id_envio:F.envio+'f'+i+'_'+foto.length,id:r.guardado,foto},'Subiendo la foto…');}
     try{localStorage.setItem('yp_tar_x','1');}catch(x){}
     ss.set('yp_tar_ultima_area',tarea.area);
     if(F.av)F.av.borrar();

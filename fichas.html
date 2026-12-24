@@ -394,9 +394,12 @@ document.addEventListener('click',async e=>{
 $('visor').onclick=()=>{$('visor').hidden=true;$('visorImg').src='';};
 
 // ── Anotar visita ──
-let vEstado='',AVV=null;
+// Código único de cada formulario (24/12): si llega dos veces, o se reintenta tras un corte, el servidor no lo repite. Cada foto lleva el suyo.
+const nuevoEnvio=()=>Date.now().toString(36)+Math.random().toString(36).slice(2);
+const noGuardo=m=>/Failed to fetch|NetworkError|Load failed/i.test(m)?'No hay conexión. Revisa el internet y toca Guardar otra vez; no se repite.':'No se guardó: '+m;
+let vEstado='',AVV=null,vEnvio='';
 $('btnAnotar').onclick=()=>{
-  const d=E.d;if(!d)return;
+  const d=E.d;if(!d)return;vEnvio=nuevoEnvio();
   $('vTipo').innerHTML=d.tipos.map(t=>`<option>${esc(t)}</option>`).join('');
   const items=[...d.perforaciones,...(d.tatuajes||[]).map(t=>({...t,zona:'🖋️ Tatuaje en '+t.zona,lado:''}))];
   const activas=items.filter(x=>x.estado==='Curando');
@@ -421,17 +424,17 @@ $('vGuardar').onclick=async()=>{
   if(accion&&dias<=0){$('vErr').textContent='Pon en cuántos días es la próxima acción.';$('vDias').focus();return;}
   const b=$('vGuardar');b.disabled=true;b.textContent='Guardando…';$('vErr').textContent='';
   try{
-    const r=await api('consent_visita',{id_clienta:E.id,tipo:$('vTipo').value,obs:$('vObs').value.trim(),estado:vEstado,accion,dias,
+    const r=await api('consent_visita',{id_envio:vEnvio,id_clienta:E.id,tipo:$('vTipo').value,obs:$('vObs').value.trim(),estado:vEstado,accion,dias,
       perfos:[...$('vPerfos').querySelectorAll('input:checked')].map(i=>i.value),
       atiende:{id:store.get('yp_elaboro_id')||'',alias:store.get('yp_elaboro_alias')||''}});
     if(E.nota)try{await api('consent_visita_ligar',{ids:[r.id_visita],no_nota:E.nota});}catch(x){}   // viene del Panel de notas (📋 Expediente)
     const fotos=YP.fotos($('vFotos'));
     for(let i=0;i<fotos.length;i++){b.textContent=`Subiendo foto ${i+1} de ${fotos.length}…`;
-      await api('consent_foto',{id_visita:r.id_visita,foto:await reducir(fotos[i])});}
+      const foto=await reducir(fotos[i]);await api('consent_foto',{id_envio:vEnvio+'f'+i+'_'+foto.length,id_visita:r.id_visita,foto});}
     if(AVV)AVV.borrar();
     $('formVisita').hidden=true;$('btnAnotar').hidden=false;
     await abrirExp(E.id);
-  }catch(x){$('vErr').textContent='No se guardó: '+x.message;}
+  }catch(x){$('vErr').textContent=noGuardo(x.message);}
   finally{b.disabled=false;b.textContent='Guardar visita';}
 };
 
@@ -467,7 +470,7 @@ $('edEntrar').onclick=async()=>{
 };
 // Formulario de edición: campos = [{k,t:'date'|'time'|'text'|'area'|'sel'|'checks'|'file',l,ops,v,ph,opc}]
 function abrirForm(titulo,campos,guardar){
-  ED.form={campos,guardar,inicial:{}};
+  ED.form={campos,guardar,inicial:{},envio:nuevoEnvio()};
   const html=campos.map(c=>{const id='ef_'+c.k,lbl=`${esc(c.l)}${c.opc?' <span style="font-weight:400">(opcional)</span>':''}`;
     if(c.t==='area')return `<label class="campo">${lbl}<textarea id="${id}" rows="3" placeholder="${esc(c.ph||'')}">${esc(c.v||'')}</textarea></label>`;
     if(c.t==='sel')return `<label class="campo">${lbl}<select id="${id}">${c.ops.map(o=>{const [v,t]=Array.isArray(o)?o:[o,o||'—'];return `<option value="${esc(v)}"${String(c.v??'')===String(v)?' selected':''}>${esc(t)}</option>`;}).join('')}</select></label>`;
@@ -498,11 +501,11 @@ async function guardarForm(){
   if(!confirm('¿Seguro? Esto queda guardado en el expediente y en la bitácora:\n\n'+cambios.join('\n')))return;
   const b=$('efGuardar');b.disabled=true;b.textContent='Guardando…';$('efErr').textContent='';
   try{await f.guardar(vals);$('edForm').hidden=true;ED.form=null;}
-  catch(x){$('efErr').textContent='No se guardó: '+x.message;if(/PIN|intentos/i.test(x.message))ED.clave='';}
+  catch(x){$('efErr').textContent=noGuardo(x.message);if(/PIN|intentos/i.test(x.message))ED.clave='';}
   finally{b.disabled=false;b.textContent='Guardar';}
 }
 async function edApi(que,datos){
-  const r=await api('consent_exp_editar',Object.assign({que,pin:ED.clave,por:ED.por,id_clienta:E.id},datos));
+  const r=await api('consent_exp_editar',Object.assign({que,pin:ED.clave,por:ED.por,id_clienta:E.id,id_envio:ED.form?ED.form.envio:nuevoEnvio()},datos));
   if(r.expediente){E.d=r.expediente;pintarExp();}
   return r;
 }
@@ -530,10 +533,10 @@ function edVisitaNueva(){
     {k:'obs',t:'area',l:'¿Qué se vio o qué se hizo?',ph:'Ej. Se cambió la pieza por titanio'},
     {k:'estado',t:'sel',l:'¿Cómo quedó?',ops:[['','No cambia'],...ESTADOS_OPS],v:''},
     {k:'fotos',t:'file',l:'Fotos de ese día',opc:true}],
-    async v=>{const fotos=v.fotos;delete v.fotos;
+    async v=>{const fotos=v.fotos,envio=ED.form.envio;delete v.fotos;
       const r=await edApi('visita_nueva',Object.assign({atiende:{id:'',alias:ED.por}},v));
       for(let i=0;i<fotos.length;i++){$('efGuardar').textContent=`Subiendo foto ${i+1} de ${fotos.length}…`;
-        await api('consent_foto',{id_visita:r.id_visita,foto:await reducir(fotos[i])});}
+        const foto=await reducir(fotos[i]);await api('consent_foto',{id_envio:envio+'f'+i+'_'+foto.length,id_visita:r.id_visita,foto});}
       if(fotos.length)await abrirExp(E.id);});
   ED.form.nuevo=true;
 }

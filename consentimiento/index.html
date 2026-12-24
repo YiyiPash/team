@@ -821,9 +821,9 @@ function renderTats(){
   $('tats').querySelectorAll('[data-ti]').forEach(b=>b.onclick=()=>{S.tats[+b.dataset.ti][b.dataset.tk]=b.dataset.tv;renderTats();});
   $('tats').querySelectorAll('[data-tdel]').forEach(b=>b.onclick=()=>{S.tats.splice(+b.dataset.tdel,1);renderTats();});
   $('tats').querySelectorAll('[data-tanota]').forEach(b=>b.onclick=async()=>{
-    const t=S.tats[+b.dataset.tanota];b.disabled=true;
+    const t=S.tats[+b.dataset.tanota];b.disabled=true;if(!t.envioPrueba)t.envioPrueba=Date.now().toString(36)+Math.random().toString(36).slice(2);
     try{
-      if(!DEMO)await api('consent_visita',{id_clienta:S.persona.id,tipo:'Prueba de alergia',obs:`Prueba de alergia positiva${t.zona?' ('+t.zona+')':''}: no se realizó el tatuaje.`,estado:'',
+      if(!DEMO)await api('consent_visita',{id_envio:t.envioPrueba,id_clienta:S.persona.id,tipo:'Prueba de alergia',obs:`Prueba de alergia positiva${t.zona?' ('+t.zona+')':''}: no se realizó el tatuaje.`,estado:'',
         atiende:{id:store.get('yp_elaboro_id')||'',alias:store.get('yp_elaboro_alias')||''}});
       toast('Anotado en su expediente');b.textContent='✓ Anotado';
     }catch(x){toast(x.message,true);b.disabled=false;}

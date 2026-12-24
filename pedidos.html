@@ -290,7 +290,7 @@ $('form').addEventListener('submit',async e=>{
   const fotos=YP.fotos($('fFoto'));
   try{
     let r=await api('consent_ped_guardar',{id:F.id,id_envio:F.envio,pedido},'Guardando el pedido…');
-    for(const f of fotos)r=await api('consent_ped_foto',{id:r.guardado,foto:await reducir(f)},'Subiendo la foto…');
+    for(let i=0;i<fotos.length;i++){const foto=await reducir(fotos[i]);r=await api('consent_ped_foto',{id_envio:F.envio+'f'+i+'_'+foto.length,id:r.guardado,foto},'Subiendo la foto…');}
     D=r;$('hForm').hidden=true;estado=D.pedidos.find(p=>p.id===r.guardado)?.estado||estado;pintar();
     okMsg((F.id?(r.sin_cambios?'Sin cambios en ':'Guardado ✓ '):'Pedido anotado ✓ ')+r.guardado);scrollTo(0,0);
   }catch(x){err(x.message);}
