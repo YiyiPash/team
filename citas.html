@@ -651,7 +651,8 @@ function pintarCli(){
 function abrirForm(c,hora){
   // Desde "Todas" se elige con quién; empieza en la primera que atiende ese día
   const quien=c?c.artista:D.todas?(diaSel().agendas.find(a=>a.atiende)||D.artistas[0]).id:D.artista.id;
-  F={id:c?c.id:'',art:quien,cli:c&&c.id_clienta?{id:c.id_clienta,apodo:c.nombre,menor:c.menor}:null,dur:c?c.duracion:(D.duracion||30),estado:c?c.estado:'Confirmada'};
+  // `envio`: código único de este formulario; si el celular lo manda dos veces, el servidor no agenda otra cita
+  F={id:c?c.id:'',envio:Date.now().toString(36)+Math.random().toString(36).slice(2),art:quien,cli:c&&c.id_clienta?{id:c.id_clienta,apodo:c.nombre,menor:c.menor}:null,dur:c?c.duracion:(D.duracion||30),estado:c?c.estado:'Confirmada'};
   $('fTit').textContent=c?'Cambiar cita de '+c.nombre+deAgenda(F.art):'Nueva cita · '+aliasDe(F.art);
   $('fQuienCaja').hidden=!D.todas||!!c;pintarQuien();
   $('fErr').hidden=true;$('cliQ').value='';$('cliRes').innerHTML='';
@@ -696,7 +697,7 @@ $('form').addEventListener('submit',async e=>{
   const cita={fecha:$('fDia').value,hora,duracion:F.dur,artista:F.art,nombre:$('fNombre').value.trim(),id_clienta:F.cli?F.cli.id:'',servicio:$('fQue').value.trim(),
     anticipo:$('fAnt').value.trim(),forma_anticipo:$('fForma').value,menor:$('fMenor').checked,tutor:$('fTutor').value.trim(),estado:F.estado,lugar:$('fLugar').value};
   try{
-    const r=await api('consent_cit_guardar',{id:F.id,cita,desde:D.dias.some(x=>x.fecha===cita.fecha)?D.desde:cita.fecha,artista:D.artista.id},'Guardando la cita…');
+    const r=await api('consent_cit_guardar',{id:F.id,id_envio:F.envio,cita,desde:D.dias.some(x=>x.fecha===cita.fecha)?D.desde:cita.fecha,artista:D.artista.id},'Guardando la cita…');
     D=r;sel=cita.fecha;$('hForm').hidden=true;vista='dia';pintar();
     okMsg((r.sin_cambios?'Sin cambios.':(F.id?'Cita cambiada ✓ ':'Cita agendada ✓ ')+largo(cita.fecha)+' a las '+ver(hora)+deAgenda(F.art))+(r.choca&&r.choca.length?' · Ojo: '+r.choca.join(' · ')+'.':''));scrollTo(0,0);
   }catch(x){err(x.message);}
