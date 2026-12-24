@@ -145,6 +145,13 @@ button.slot.bloque{cursor:pointer}
 .mc.pas{opacity:.7}
 .mc.vac{visibility:hidden}
 .mc:focus-visible{outline:3px solid var(--accent2);outline-offset:2px}
+/* Todas las agendas juntas (24/12): cada artista con su color, siempre junto a su nombre */
+.ar0{--ar:#d6347f}.ar1{--ar:#6b4fc4}.ar2{--ar:#0f8b8d}.ar3{--ar:#b5651d}
+.chip.ar{background:color-mix(in srgb,var(--ar) 16%,var(--surface));color:color-mix(in srgb,var(--ar) 72%,var(--fg));white-space:normal}
+.slot.ar{border-left:4px solid var(--ar)}
+.sem .ag{display:grid;gap:3px}.sem .ag+.ag{margin-top:8px}
+.sem .ag .txt{margin-top:0}
+.sem .sc>span.ar{box-shadow:inset 3px 0 var(--ar);padding-left:9px!important}
 @media (max-width:420px){.mc .w{display:none}.mc{min-height:60px}.mc .a{font-size:10px}}
 @media (max-width:380px){.dos,.btns{grid-template-columns:1fr}}
 </style>
@@ -207,6 +214,7 @@ button.slot.bloque{cursor:pointer}
 <div class="hoja" id="hForm" hidden role="dialog" aria-modal="true" aria-labelledby="fTit">
   <form class="in" id="form" novalidate>
     <h2 id="fTit">Nueva cita</h2>
+    <div class="l" id="fQuienCaja" hidden><span>¿Con quién?</span><div class="chips" id="fQuien" role="group" aria-label="Artista"></div></div>
     <div class="dos">
       <label class="l" for="fDia">Día<input id="fDia" type="date"></label>
       <label class="l" for="fHora">Hora<select id="fHora"></select></label>
@@ -320,15 +328,22 @@ function libres(dia){
   const ya=dia.fecha===hoyISO()?ahoraMin():-1;
   return renglones(dia).filter(r=>r.tipo==='libre'&&r.t>ya).map(r=>ver(aHora(r.t)));
 }
+// "Todas" (24/12): cada día trae `agendas`, el día de cada artista; con una sola agenda, el día es él mismo
+const agendas=x=>x.agendas||[x];
+const agendaDe=(x,id)=>x&&x.agendas?x.agendas.find(a=>a.id===id):x;
+const aliasDe=id=>(D.artistas.find(a=>a.id===id)||{alias:''}).alias;
+const arCls=id=>'ar ar'+Math.max(0,(D||M).artistas.findIndex(a=>a.id===id))%4;
 const diaSel=()=>D.dias.find(x=>x.fecha===sel)||D.dias[0];
 
 // ── Pintar ──
 function pintar(){
   const mes=vista==='mes'&&M,X=mes?M:D;
   if(!X)return;
+  if(X.todas&&vista==='horarios')vista='dia';   // los horarios son de una artista
   if(D&&!D.dias.some(x=>x.fecha===sel))sel=D.dias.some(x=>x.fecha===hoyISO())?hoyISO():D.dias[0].fecha;
   $('artCaja').hidden=X.artistas.length<2;
-  $('art').innerHTML=X.artistas.map(a=>`<option value="${esc(a.id)}"${a.id===X.artista.id?' selected':''}>${esc(a.alias)}</option>`).join('');
+  $('art').innerHTML=X.artistas.map(a=>`<option value="${esc(a.id)}"${a.id===X.artista.id?' selected':''}>${esc(a.alias)}</option>`).join('')+(X.puede.todas?`<option value="TODAS"${X.todas?' selected':''}>Todas</option>`:'');
+  $('tabHor').hidden=!!X.todas;
   $('rango').textContent=mes?nombreMes(M.desde):corto(D.dias[0].fecha)+' – '+corto(D.dias[D.dias.length-1].fecha);
   $('ant').setAttribute('aria-label',mes?'Mes anterior':'Semana anterior');$('sig').setAttribute('aria-label',mes?'Mes siguiente':'Semana siguiente');
   $('tabHor').textContent=X.puede.horarios?'Horarios de '+X.artista.alias:'Horarios';
@@ -360,20 +375,22 @@ function ocupacion(x){
 const pct=(o,d)=>d?Math.round(o/d*100):0;
 const antDe=act=>act.reduce((s,c)=>s+(Number(c.anticipo)||0),0);   // anticipos de las citas que siguen en pie (sin canceladas ni "no vino")
 function pintarMes(){
+  const porArt=M.artistas.map(()=>({n:0,ant:0,disp:0,ocu:0}));
   let abiertos=0,citas=0,disp=0,ocu=0,nAnt=0,sAnt=0,nBaja=0,sBaja=0,pend=0,fuera=0;
   const hoy=hoyISO(),celdas=[];
   M.dias.forEach(x=>{
-    const act=x.citas.filter(activa),o=ocupacion(x);
-    if(x.atiende)abiertos++;else fuera+=act.length;
+    const act=x.citas.filter(activa),ags=agendas(x),ab=ags.filter(a=>a.atiende),o={disp:0,ocu:0};
+    ags.forEach((a,i)=>{const q=ocupacion(a),ac=a.citas.filter(activa),t=porArt[i];o.disp+=q.disp;o.ocu+=q.ocu;if(!a.atiende)fuera+=ac.length;t.n+=ac.length;t.ant+=antDe(ac);t.disp+=q.disp;t.ocu+=q.ocu;});
+    if(ab.length)abiertos++;
     citas+=act.length;disp+=o.disp;ocu+=o.ocu;
     const antDia=antDe(act);
     act.forEach(c=>{if(c.anticipo)nAnt++;if(c.estado==='Por confirmar'||c.estado==='Falta anticipo')pend++;});sAnt+=antDia;
     x.citas.filter(c=>!activa(c)&&c.anticipo).forEach(c=>{nBaja++;sBaja+=c.anticipo;});
-    const p=pct(o.ocu,o.disp),n=act.length,cls=(x.atiende?'':' cerr')+(x.fecha===hoy?' hoy':x.fecha<hoy?' pas':'');
-    const lab=largo(x.fecha)+': '+(x.atiende?'abierto de '+ver(x.atiende.desde)+' a '+ver(x.atiende.hasta)+', '+n+' cita'+(n===1?'':'s')+', '+p+'% ocupado':'cerrado'+(n?', '+n+' cita'+(n===1?'':'s')+' fuera de horario':''))+(antDia?', anticipos '+pesos(antDia):'');
+    const p=pct(o.ocu,o.disp),n=act.length,cls=(ab.length?'':' cerr')+(x.fecha===hoy?' hoy':x.fecha<hoy?' pas':'');
+    const lab=largo(x.fecha)+': '+(ab.length?ab.map(a=>(M.todas?a.alias+' ':'')+'abierto de '+ver(a.atiende.desde)+' a '+ver(a.atiende.hasta)).join(', ')+', '+n+' cita'+(n===1?'':'s')+', '+p+'% ocupado':'cerrado'+(n?', '+n+' cita'+(n===1?'':'s')+' fuera de horario':''))+(antDia?', anticipos '+pesos(antDia):'');
     const ant=antDia?`<span class="a">${pesos(antDia)}</span>`:'';
     celdas.push(`<button class="mc${cls}" type="button" data-f="${x.fecha}" aria-label="${esc(lab)}"><b>${fecha(x.fecha).getDate()}</b>`+
-      (x.atiende?`<span class="n">${n}<span class="w"> cita${n===1?'':'s'}</span></span><span class="p">${p}%</span>${ant}<span class="ob"><i style="width:${Math.min(p,100)}%"></i></span>`
+      (ab.length?`<span class="n">${n}<span class="w"> cita${n===1?'':'s'}</span></span><span class="p">${p}%</span>${ant}<span class="ob"><i style="width:${Math.min(p,100)}%"></i></span>`
         :(n?`<span class="n">${n}<span class="w"> cita${n===1?'':'s'}</span></span>${ant}`:'<span class="p">—</span>'))+'</button>');
   });
   const lun=(fecha(M.dias[0].fecha).getDay()+6)%7;   // la semana empieza en lunes
@@ -383,7 +400,7 @@ function pintarMes(){
     `<div class="st"><small>Días abiertos</small><b>${abiertos}</b><span>de ${M.dias.length} días</span></div>`+
     `<div class="st"><small>Citas</small><b>${citas}</b><span>${pend?pl(pend,'pendiente','pendientes')+' de confirmar o anticipo':'sin pendientes'}</span></div>`+
     `<div class="st" style="grid-column:1/-1"><small>Ocupación del mes</small><b>${pm}%</b><span>${disp?horasTxt(ocu)+' con cita de '+horasTxt(disp)+' abiertas':'Todavía no hay días abiertos este mes'}</span></div>`;
-  $('mesNotas').innerHTML=(sBaja?`<span class="chip c-gris">Además ${pesos(sBaja)} de anticipo en ${pl(nBaja,'cita cancelada o que no vino','citas canceladas o que no vinieron')}</span>`:'')+
+  $('mesNotas').innerHTML=(M.todas?M.artistas.map((a,i)=>`<span class="chip ${arCls(a.id)}">${esc(a.alias)}: ${pl(porArt[i].n,'cita','citas')}${porArt[i].ant?' · '+pesos(porArt[i].ant):''}${porArt[i].disp?' · '+pct(porArt[i].ocu,porArt[i].disp)+'% ocupada':''}</span>`).join(''):'')+(sBaja?`<span class="chip c-gris">Además ${pesos(sBaja)} de anticipo en ${pl(nBaja,'cita cancelada o que no vino','citas canceladas o que no vinieron')}</span>`:'')+
     (fuera?`<span class="chip c-warn">${pl(fuera,'cita','citas')} en días cerrados</span>`:'');
 }
 const horasTxt=m=>{const h=Math.floor(m/60),r=m%60;return r?h+' h '+r+' min':h+' h';};
@@ -394,7 +411,7 @@ async function cargarMes(iso,texto){
   finally{$('cargador').hidden=true;}
 }
 function chipsCita(c){
-  let s='';
+  let s=D.todas?`<span class="chip ${arCls(c.artista)}">${esc(aliasDe(c.artista))}</span>`:'';
   if(c.menor)s+=`<span class="chip c-warn">Menor · ${esc(c.tutor||'viene con su tutor')}</span>`;
   if(c.estado==='Por confirmar'||c.estado==='Falta anticipo')s+=`<span class="chip c-warn">${esc(c.estado)}</span>`;
   if(c.estado==='Llegó')s+='<span class="chip c-ok">Ya llegó</span>';
@@ -409,12 +426,33 @@ function filaCita(c,dia){
   const cls=c.estado==='Llegó'?' llego':c.estado==='Atendida'?' hecha':INACT.includes(c.estado)?' baja':(c.estado!=='Confirmada'?' pend':'');
   // Empalmes: solo de las que siguen pendientes (una atendida o cancelada ya no importa); un aviso discreto, sin rojo
   const cr=dia&&activa(c)&&c.estado!=='Atendida'?cruces(dia,aMin(c.hora),fin(c),c.id):[];
-  return `<button class="slot${cls}${cr.length?' cruza':''}" type="button" data-id="${esc(c.id)}"><span class="h">${ver(c.hora)}<small>a ${ver(aHora(fin(c)))}</small></span><span class="q"><b>${esc(c.nombre)}</b>${c.servicio?`<span class="t">${esc(c.servicio)}</span>`:''}<span class="chips">${chipsCita(c)}</span>${cr.length?`<span class="cruce">↔ ${esc(cr.map(x=>x.txt).join(' · '))}</span>`:''}</span></button>`;
+  return `<button class="slot${cls}${cr.length?' cruza':''}${D.todas?' '+arCls(c.artista):''}" type="button" data-id="${esc(c.id)}"><span class="h">${ver(c.hora)}<small>a ${ver(aHora(fin(c)))}</small></span><span class="q"><b>${esc(c.nombre)}</b>${c.servicio?`<span class="t">${esc(c.servicio)}</span>`:''}<span class="chips">${chipsCita(c)}</span>${cr.length?`<span class="cruce">↔ ${esc(cr.map(x=>x.txt).join(' · '))}</span>`:''}</span></button>`;
 }
 function pintarDia(){
   $('dias').innerHTML=D.dias.map(x=>{const n=x.citas.filter(activa).length;
-    return `<button class="dia${x.fecha===hoyISO()?' hoy':''}" type="button" data-f="${x.fecha}" aria-pressed="${x.fecha===sel}"><small>${DIAS[fecha(x.fecha).getDay()].slice(0,3)}</small><b>${fecha(x.fecha).getDate()}</b><i>${x.atiende||n?n+' cita'+(n===1?'':'s'):'—'}</i></button>`;}).join('');
-  const dia=diaSel(),R=renglones(dia),act=dia.citas.filter(activa),l=libres(dia).length,pend=act.filter(c=>c.estado==='Por confirmar'||c.estado==='Falta anticipo').length;
+    return `<button class="dia${x.fecha===hoyISO()?' hoy':''}" type="button" data-f="${x.fecha}" aria-pressed="${x.fecha===sel}"><small>${DIAS[fecha(x.fecha).getDay()].slice(0,3)}</small><b>${fecha(x.fecha).getDate()}</b><i>${agendas(x).some(a=>a.atiende)||n?n+' cita'+(n===1?'':'s'):'—'}</i></button>`;}).join('');
+  const dia=diaSel();
+  if(D.todas)pintarDiaTodas(dia);else pintarDiaUna(dia);
+  const bajas=dia.citas.filter(c=>!activa(c));
+  // 22/12: cerradas en un renglón; al abrir, una línea por cita (el detalle completo sale al tocarla)
+  const abierta=$('bajas').dataset.dia===sel&&!!$('bajas').querySelector('details[open]');
+  $('bajas').dataset.dia=sel;
+  $('bajas').innerHTML=bajas.length?`<details class="bajas"${abierta?' open':''}><summary>Canceladas o no vinieron (${bajas.length})</summary>${bajas.map(c=>`<button class="bajaf" type="button" data-id="${esc(c.id)}"><b>${ver(c.hora)}</b><s>${esc(c.nombre)}</s><small>${D.todas?esc(aliasDe(c.artista))+' · ':''}${esc(c.estado)}${c.motivo?' · '+esc(c.motivo):''}</small></button>`).join('')}</details>`:'';
+  if(!$('pLibres').hidden)textoLibres();
+}
+// Todas: las citas de todas por hora, cada una con su artista, y las comidas o bloqueos sin repetir. Los espacios libres van contados arriba
+function pintarDiaTodas(dia){
+  const act=dia.citas.filter(activa),pend=act.filter(c=>c.estado==='Por confirmar'||c.estado==='Falta anticipo').length,blo={};
+  $('resumen').innerHTML=`<span class="chip">${largo(dia.fecha)}</span><span class="chip">${act.length} cita${act.length===1?'':'s'} en total</span>`+(pend?`<span class="chip c-warn">${pend} pendiente${pend===1?'':'s'}</span>`:'')+(antDe(act)?`<span class="chip c-ok">Anticipos ${pesos(antDe(act))}</span>`:'')+
+    dia.agendas.map(a=>{const n=a.citas.filter(activa).length,l=libres(a).length;return `<span class="chip ${arCls(a.id)}">${esc(a.alias)}: ${a.atiende?ver(a.atiende.desde)+' a '+ver(a.atiende.hasta)+(a.atiende.lugar?' · '+esc(a.atiende.lugar):''):'no atiende'} · ${n} cita${n===1?'':'s'}${a.atiende?' · '+l+' libre'+(l===1?'':'s'):''}</span>`;}).join('');
+  const R=act.map(c=>({t:aMin(c.hora),o:0,h:filaCita(c,agendaDe(dia,c.artista))}));
+  dia.agendas.forEach(a=>a.bloqueos.forEach(b=>{const k=[b.desde,b.hasta,b.nota].join('|');(blo[k]=blo[k]||{b,de:[]}).de.push(a.alias);}));
+  Object.values(blo).forEach(({b,de})=>R.push({t:aMin(b.desde),o:1,h:`<div class="slot bloque"><span class="h">${ver(b.desde)}<small>a ${ver(b.hasta)}</small></span><span class="q">${esc(b.nota||'Ocupado')}<small>${esc(de.join(' y '))}</small></span></div>`}));
+  $('lista').innerHTML=R.sort((a,b)=>a.t-b.t||a.o-b.o).map(x=>x.h).join('')||'<div class="vacio">Sin citas este día.</div>';
+  $('bBloqDia').hidden=true;
+}
+function pintarDiaUna(dia){
+  const R=renglones(dia),act=dia.citas.filter(activa),l=libres(dia).length,pend=act.filter(c=>c.estado==='Por confirmar'||c.estado==='Falta anticipo').length;
   $('resumen').innerHTML=`<span class="chip">${largo(dia.fecha)}</span>`+(dia.atiende?`<span class="chip c-gris">${ver(dia.atiende.desde)} a ${ver(dia.atiende.hasta)}${dia.atiende.lugar?' · '+esc(dia.atiende.lugar):''}</span>`:'<span class="chip c-gris">'+esc(D.artista.alias)+' no atiende</span>')+
     `<span class="chip">${act.length} cita${act.length===1?'':'s'}</span>`+(dia.atiende?`<span class="chip c-libre">${l} libre${l===1?'':'s'}</span>`:'')+(pend?`<span class="chip c-warn">${pend} pendiente${pend===1?'':'s'}</span>`:'')+(antDe(act)?`<span class="chip c-ok">Anticipos ${pesos(antDe(act))}</span>`:'');
   $('lista').innerHTML=R.map(r=>{
@@ -424,45 +462,48 @@ function pintarDia(){
     return `<button class="slot libre" type="button" data-hora="${aHora(r.t)}"${D.puede.agendar?'':' disabled'}><span class="h">${ver(aHora(r.t))}</span><span class="q">Libre${D.puede.agendar?' · + agendar':''}</span></button>`;
   }).join('')||`<div class="vacio">${dia.atiende?'Sin citas.':esc(D.artista.alias)+' no tiene horario este día.'+(D.puede.horarios?' Ábrelo en Horarios.':'')+(D.puede.agendar?' También puedes agendar fuera de horario.':'')}</div>`;
   $('bBloqDia').hidden=!(D.puede.horarios&&dia.atiende);
-  const bajas=dia.citas.filter(c=>!activa(c));
-  // 22/12: cerradas en un renglón; al abrir, una línea por cita (el detalle completo sale al tocarla)
-  const abierta=$('bajas').dataset.dia===sel&&!!$('bajas').querySelector('details[open]');
-  $('bajas').dataset.dia=sel;
-  $('bajas').innerHTML=bajas.length?`<details class="bajas"${abierta?' open':''}><summary>Canceladas o no vinieron (${bajas.length})</summary>${bajas.map(c=>`<button class="bajaf" type="button" data-id="${esc(c.id)}"><b>${ver(c.hora)}</b><s>${esc(c.nombre)}</s><small>${esc(c.estado)}${c.motivo?' · '+esc(c.motivo):''}</small></button>`).join('')}</details>`:'';
-  if(!$('pLibres').hidden)textoLibres();
 }
 function textoLibres(){
-  const dia=diaSel(),L=libres(dia);
-  $('hLibres').textContent='Horarios libres'+(D.artistas.length>1?' de '+D.artista.alias:'')+', para la historia o para WhatsApp';
-  $('tLibres').textContent=largo(dia.fecha)+'\n'+(dia.atiende?(L.length?'Horarios disponibles: '+L.join(' · '):'Ya no hay horarios disponibles'):'Sin horario');
+  const dia=diaSel(),una=x=>{const L=libres(x);return x.atiende?(L.length?'Horarios disponibles: '+L.join(' · '):'Ya no hay horarios disponibles'):'Sin horario';};
+  $('hLibres').textContent='Horarios libres'+(D.artistas.length>1&&!D.todas?' de '+D.artista.alias:'')+', para la historia o para WhatsApp';
+  $('tLibres').textContent=largo(dia.fecha)+'\n'+agendas(dia).map(x=>(D.todas?x.alias+': ':'')+una(x)).join('\n');
   $('okCopia').textContent='';
 }
 function listaDia(){
   const dia=diaSel();
-  return largo(dia.fecha)+'\n'+renglones(dia).map(r=>{
+  return largo(dia.fecha)+'\n'+agendas(dia).map(x=>(D.todas?'\n'+x.alias.toUpperCase()+(x.atiende?'':' (no atiende)')+'\n':'')+renglones(x).map(r=>{
     if(r.tipo==='cita'){const c=r.c;return ver(c.hora)+' '+c.nombre+(c.servicio?' '+c.servicio:'')+(c.anticipo?' (anticipo '+pesos(c.anticipo)+')':'')+(c.estado==='Por confirmar'||c.estado==='Falta anticipo'?' ('+c.estado.toLowerCase()+')':'')+(c.menor?' (menor)':'');}
     if(r.tipo==='bloque')return ver(r.b.desde)+'–'+ver(r.b.hasta)+' '+(r.b.nota||'Ocupado').toUpperCase();
     if(r.tipo==='libre')return ver(aHora(r.t));
     return null;
-  }).filter(Boolean).join('\n');
+  }).filter(Boolean).join('\n')).join('\n');
 }
 async function copiar(t){
   try{await navigator.clipboard.writeText(t);$('okCopia').textContent='Copiado ✓ Ya lo puedes pegar en WhatsApp o en la historia.';}
   catch(e){$('okCopia').textContent='Mantén presionado el texto para copiarlo.';}
 }
+function barra(x){
+  const segs=[],int=D.intervalo||30,act=x.citas.filter(activa);
+  for(let m=aMin(x.atiende.desde);m<aMin(x.atiende.hasta);m+=int){
+    let cls='';
+    if(x.bloqueos.some(b=>aMin(b.desde)<m+int&&aMin(b.hasta)>m))cls='x';
+    act.forEach(c=>{const cm=aMin(c.hora);if(cm<m+int&&cm+c.duracion>m)cls=(c.estado==='Por confirmar'||c.estado==='Falta anticipo')?'p':'o';});
+    segs.push(`<span class="${cls}"></span>`);
+  }
+  return `<span class="barra">${segs.join('')}</span>`;
+}
+function semanaTodas(x){
+  const act=x.citas.filter(activa);
+  return `<button class="sem" type="button" data-f="${x.fecha}"><span><b>${corto(x.fecha)}</b><small>${act.length} cita${act.length===1?'':'s'}</small></span><span>${x.agendas.map(a=>{const n=a.citas.filter(activa).length,l=a.atiende?libres(a).length:0;
+    return `<span class="ag"><span><span class="chip ${arCls(a.id)}">${esc(a.alias)}</span></span>${a.atiende?barra(a):''}<span class="txt">${a.atiende?ver(a.atiende.desde)+'–'+ver(a.atiende.hasta)+' · ':'no atiende'+(n?' · ':'')}${a.atiende||n?n+' cita'+(n===1?'':'s'):''}${a.atiende?' · '+l+' libre'+(l===1?'':'s'):''}</span></span>`;}).join('')}<span class="sc">${act.map(c=>`<span class="${arCls(c.artista)}${c.estado==='Por confirmar'||c.estado==='Falta anticipo'?' p':''}"><i>${ver(c.hora)}</i> ${esc(c.nombre)}</span>`).join('')}</span></span></button>`;
+}
 function pintarSemana(){
   $('semana').innerHTML=D.dias.map(x=>{
+    if(D.todas)return semanaTodas(x);
     const act=x.citas.filter(activa);
     if(!x.atiende)return `<button class="sem" type="button" data-f="${x.fecha}"><span><b>${corto(x.fecha)}</b><small>no atiende</small></span><span class="txt">${act.length?act.length+' cita'+(act.length===1?'':'s')+' fuera de horario':'—'}</span></button>`;
-    const segs=[],int=D.intervalo||30;
-    for(let m=aMin(x.atiende.desde);m<aMin(x.atiende.hasta);m+=int){
-      let cls='';
-      if(x.bloqueos.some(b=>aMin(b.desde)<m+int&&aMin(b.hasta)>m))cls='x';
-      act.forEach(c=>{const cm=aMin(c.hora);if(cm<m+int&&cm+c.duracion>m)cls=(c.estado==='Por confirmar'||c.estado==='Falta anticipo')?'p':'o';});
-      segs.push(`<span class="${cls}"></span>`);
-    }
     const l=libres(x).length;
-    return `<button class="sem" type="button" data-f="${x.fecha}"><span><b>${corto(x.fecha)}</b><small>${ver(x.atiende.desde)}–${ver(x.atiende.hasta)}</small></span><span><span class="barra">${segs.join('')}</span><span class="txt">${act.length} cita${act.length===1?'':'s'} · ${l} libre${l===1?'':'s'}${x.atiende.lugar?' · '+esc(x.atiende.lugar):''}</span><span class="sc">${act.slice().sort((a,b)=>aMin(a.hora)-aMin(b.hora)).map(c=>`<span class="${c.estado==='Por confirmar'||c.estado==='Falta anticipo'?'p':''}"><i>${ver(c.hora)}</i> ${esc(c.nombre)}</span>`).join('')}</span></span></button>`;
+    return `<button class="sem" type="button" data-f="${x.fecha}"><span><b>${corto(x.fecha)}</b><small>${ver(x.atiende.desde)}–${ver(x.atiende.hasta)}</small></span><span>${barra(x)}<span class="txt">${act.length} cita${act.length===1?'':'s'} · ${l} libre${l===1?'':'s'}${x.atiende.lugar?' · '+esc(x.atiende.lugar):''}</span><span class="sc">${act.slice().sort((a,b)=>aMin(a.hora)-aMin(b.hora)).map(c=>`<span class="${c.estado==='Por confirmar'||c.estado==='Falta anticipo'?'p':''}"><i>${ver(c.hora)}</i> ${esc(c.nombre)}</span>`).join('')}</span></span></button>`;
   }).join('');
 }
 function opcionesLugar(actual){
@@ -511,7 +552,7 @@ function abrir(id){
   $('vIn').innerHTML=`<h2 id="vTit">${corto(c.fecha)} · ${ver(c.hora)} · ${esc(c.nombre)}</h2>
     <div class="chips"><span class="chip ${c.estado==='Confirmada'?'c-ok':c.estado==='Llegó'?'c-ok':ab?'c-warn':'c-gris'}">${esc(c.estado)}</span>${c.id_clienta?`<span class="chip">${esc(c.id_clienta)}</span>`:''}</div>
     ${c.menor?`<div class="aviso-menor">Es menor de edad: debe venir con su tutor${c.tutor?' ('+esc(c.tutor)+')':''}.</div>`:''}
-    <div>${fila('Qué se va a hacer',c.servicio)}${fila('Dura',durTxt(c.duracion)+' ('+ver(c.hora)+' a '+hasta(c.hora,c.duracion)+')')}
+    <div>${D.artistas.length>1?fila('Con',aliasDe(c.artista)):''}${fila('Qué se va a hacer',c.servicio)}${fila('Dura',durTxt(c.duracion)+' ('+ver(c.hora)+' a '+hasta(c.hora,c.duracion)+')')}
     ${fila('Anticipo',c.anticipo?pesos(c.anticipo)+(c.forma_anticipo?' · '+c.forma_anticipo:''):'Sin anticipo')}${fila('Lugar',c.lugar)}${fila('Nota',c.no_nota)}${fila('Motivo',c.motivo)}${fila('La agendó',c.registro_por)}</div>
     <div id="vWa"></div>
     <div class="conf" id="vConf" hidden></div>
@@ -558,16 +599,16 @@ $('vIn').addEventListener('click',async e=>{
 $('hVer').addEventListener('click',e=>{if(e.target.id==='hVer')cerrarVer();});
 
 // ── Nueva / cambiar ──
-const deAgenda=()=>D.artistas.length>1?' · agenda de '+D.artista.alias:'';
+const deAgenda=id=>D.artistas.length>1?' · agenda de '+aliasDe(id):'';
 const DURS=[30,45,60,90];
 async function diaDatos(iso){
-  const x=D.dias.find(d=>d.fecha===iso);if(x)return x;
-  try{const r=await api('consent_cit_semana',{desde:iso,dias:1,artista:D.artista.id});return r.dias[0];}catch(e){return {fecha:iso,atiende:null,bloqueos:[],citas:[]};}
+  const x=agendaDe(D.dias.find(d=>d.fecha===iso),F.art);if(x)return x;
+  try{const r=await api('consent_cit_semana',{desde:iso,dias:1,artista:F.art});return r.dias[0];}catch(e){return {fecha:iso,atiende:null,bloqueos:[],citas:[]};}
 }
 // Las horas del selector: cada 30 min de su horario (o de 9 a 8 si ese día no tiene). Cada una dice si cabe la cita completa, con su duración.
 async function llenarHoras(prefer){
   const iso=$('fDia').value;if(!iso){$('fHora').innerHTML='';F.dia=null;return;}
-  const x=await diaDatos(iso);if($('fDia').value!==iso)return;
+  const de=F.art,x=await diaDatos(iso);if($('fDia').value!==iso||F.art!==de)return;
   F.dia=x;pintarHoras(prefer,true);
   if(!F.id&&!$('fLugar').value&&x.atiende&&x.atiende.lugar)$('fLugar').innerHTML=opcionesLugar(x.atiende.lugar);
 }
@@ -608,8 +649,11 @@ function pintarCli(){
   $('cliTxt').textContent=F.cli?F.cli.apodo+' · '+F.cli.id+(F.cli.menor?' · menor':''):'';
 }
 function abrirForm(c,hora){
-  F={id:c?c.id:'',cli:c&&c.id_clienta?{id:c.id_clienta,apodo:c.nombre,menor:c.menor}:null,dur:c?c.duracion:(D.duracion||30),estado:c?c.estado:'Confirmada'};
-  $('fTit').textContent=c?'Cambiar cita de '+c.nombre+deAgenda():'Nueva cita · '+D.artista.alias;
+  // Desde "Todas" se elige con quién; empieza en la primera que atiende ese día
+  const quien=c?c.artista:D.todas?(diaSel().agendas.find(a=>a.atiende)||D.artistas[0]).id:D.artista.id;
+  F={id:c?c.id:'',art:quien,cli:c&&c.id_clienta?{id:c.id_clienta,apodo:c.nombre,menor:c.menor}:null,dur:c?c.duracion:(D.duracion||30),estado:c?c.estado:'Confirmada'};
+  $('fTit').textContent=c?'Cambiar cita de '+c.nombre+deAgenda(F.art):'Nueva cita · '+aliasDe(F.art);
+  $('fQuienCaja').hidden=!D.todas||!!c;pintarQuien();
   $('fErr').hidden=true;$('cliQ').value='';$('cliRes').innerHTML='';
   $('fDia').value=c?c.fecha:sel;$('fHoraOtra').value='';
   $('fNombre').value=c?c.nombre:'';$('fQue').value=c?c.servicio:'';
@@ -621,6 +665,8 @@ function abrirForm(c,hora){
   $('hForm').hidden=false;
   llenarHoras(c?c.hora:hora);
 }
+function pintarQuien(){$('fQuien').innerHTML=D.artistas.map(a=>`<button class="op" type="button" data-q="${esc(a.id)}" aria-pressed="${a.id===F.art}">${esc(a.alias)}</button>`).join('');}
+$('fQuien').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(!b||b.dataset.q===F.art)return;F.art=b.dataset.q;pintarQuien();$('fTit').textContent='Nueva cita · '+aliasDe(F.art);llenarHoras();});
 $('fDia').addEventListener('change',()=>llenarHoras());
 $('fHora').addEventListener('change',horaCambio);
 $('fHoraOtra').addEventListener('input',horaCambio);
@@ -647,12 +693,12 @@ $('form').addEventListener('submit',async e=>{
   if(!hora)return err('Elige la hora.');
   if($('fDurOtraCaja').hidden===false)F.dur=Number($('fDurOtra').value)||F.dur;
   if(!F.cli&&!$('fNombre').value.trim()){$('fNombre').focus();return err('Escribe el nombre.');}
-  const cita={fecha:$('fDia').value,hora,duracion:F.dur,artista:D.artista.id,nombre:$('fNombre').value.trim(),id_clienta:F.cli?F.cli.id:'',servicio:$('fQue').value.trim(),
+  const cita={fecha:$('fDia').value,hora,duracion:F.dur,artista:F.art,nombre:$('fNombre').value.trim(),id_clienta:F.cli?F.cli.id:'',servicio:$('fQue').value.trim(),
     anticipo:$('fAnt').value.trim(),forma_anticipo:$('fForma').value,menor:$('fMenor').checked,tutor:$('fTutor').value.trim(),estado:F.estado,lugar:$('fLugar').value};
   try{
     const r=await api('consent_cit_guardar',{id:F.id,cita,desde:D.dias.some(x=>x.fecha===cita.fecha)?D.desde:cita.fecha,artista:D.artista.id},'Guardando la cita…');
     D=r;sel=cita.fecha;$('hForm').hidden=true;vista='dia';pintar();
-    okMsg((r.sin_cambios?'Sin cambios.':(F.id?'Cita cambiada ✓ ':'Cita agendada ✓ ')+largo(cita.fecha)+' a las '+ver(hora)+deAgenda())+(r.choca&&r.choca.length?' · Ojo: '+r.choca.join(' · ')+'.':''));scrollTo(0,0);
+    okMsg((r.sin_cambios?'Sin cambios.':(F.id?'Cita cambiada ✓ ':'Cita agendada ✓ ')+largo(cita.fecha)+' a las '+ver(hora)+deAgenda(F.art))+(r.choca&&r.choca.length?' · Ojo: '+r.choca.join(' · ')+'.':''));scrollTo(0,0);
   }catch(x){err(x.message);}
 });
 
