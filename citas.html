@@ -170,7 +170,7 @@ button.slot.bloque{cursor:pointer}
     <div class="chips" id="resumen"></div>
     <div class="btns" id="accDia"><button class="btn" type="button" id="bNueva">+ Nueva cita</button><button class="btn azul" type="button" id="bLibres">📋 Horarios libres</button></div>
     <div class="panel" id="pLibres" hidden>
-      <h3>Horarios libres, para la historia o para WhatsApp</h3>
+      <h3 id="hLibres">Horarios libres, para la historia o para WhatsApp</h3>
       <pre class="copia" id="tLibres"></pre>
       <div class="btns"><button class="btn sec" type="button" id="cLibres">Copiar libres</button><button class="btn sec" type="button" id="cLista">Copiar la lista del día</button></div>
       <p class="mu" id="okCopia" aria-live="polite"></p>
@@ -389,8 +389,8 @@ function pintarMes(){
 const horasTxt=m=>{const h=Math.floor(m/60),r=m%60;return r?h+' h '+r+' min':h+' h';};
 async function cargarMes(iso,texto){
   error('');const d=primeroMes(iso||hoyISO());
-  try{M=await api('consent_cit_semana',{desde:d,dias:diasMes(d),artista},texto===undefined?'Cargando el mes…':texto);if(vista==='mes')pintar();}
-  catch(x){error(x.message);}
+  try{const r=await api('consent_cit_semana',{desde:d,dias:diasMes(d),artista},texto===undefined?'Cargando el mes…':texto);if(otraAgenda(r))return;M=r;if(vista==='mes')pintar();}
+  catch(x){agendaDeAntes();error(x.message);}
   finally{$('cargador').hidden=true;}
 }
 function chipsCita(c){
@@ -433,6 +433,7 @@ function pintarDia(){
 }
 function textoLibres(){
   const dia=diaSel(),L=libres(dia);
+  $('hLibres').textContent='Horarios libres'+(D.artistas.length>1?' de '+D.artista.alias:'')+', para la historia o para WhatsApp';
   $('tLibres').textContent=largo(dia.fecha)+'\n'+(dia.atiende?(L.length?'Horarios disponibles: '+L.join(' · '):'Ya no hay horarios disponibles'):'Sin horario');
   $('okCopia').textContent='';
 }
@@ -485,15 +486,19 @@ function pintarHorarios(){
 }
 
 // ── Cargar ──
+// Al cambiar de artista: una respuesta tardía de la otra agenda no se pinta, y si la nueva no cargó, el selector
+// regresa a la que está en pantalla. Así nunca se guarda algo en una agenda distinta de la que dice arriba (24/12).
+const otraAgenda=r=>!!artista&&r.artista.id!==artista;
+function agendaDeAntes(){const X=vista==='mes'?M||D:D||M;if(X){artista=X.artista.id;pintar();}}
 async function cargar(desde,texto){
   error('');
-  try{D=await api('consent_cit_semana',{desde:desde||(D&&D.desde)||hoyISO(),dias:7,artista},texto);pintar();}
-  catch(x){error(x.message);}
+  try{const r=await api('consent_cit_semana',{desde:desde||(D&&D.desde)||hoyISO(),dias:7,artista},texto);if(otraAgenda(r))return;D=r;pintar();}
+  catch(x){agendaDeAntes();error(x.message);}
   finally{$('cargador').hidden=true;}
 }
 function contarInicio(){
-  try{const h=D.dias.find(x=>x.fecha===hoyISO()),m=D.dias.find(x=>x.fecha===mas(hoyISO(),1));if(!h&&!m)return;
-    const g=JSON.parse(leer('yp_inicio_cuentas')||'{}');g.cit={hoy:h?h.citas.filter(activa).length:0,man:m?m.citas.filter(activa).length:0,f:hoyISO()};localStorage.setItem('yp_inicio_cuentas',JSON.stringify(g));}catch(e){}
+  try{if(!D.cuentas)return;   // las cuentas del Inicio suman todas las agendas, no solo la que se está viendo (24/12)
+    const g=JSON.parse(leer('yp_inicio_cuentas')||'{}');g.cit=Object.assign({f:hoyISO()},D.cuentas);localStorage.setItem('yp_inicio_cuentas',JSON.stringify(g));}catch(e){}
 }
 
 // ── Ver una cita ──
@@ -553,6 +558,7 @@ $('vIn').addEventListener('click',async e=>{
 $('hVer').addEventListener('click',e=>{if(e.target.id==='hVer')cerrarVer();});
 
 // ── Nueva / cambiar ──
+const deAgenda=()=>D.artistas.length>1?' · agenda de '+D.artista.alias:'';
 const DURS=[30,45,60,90];
 async function diaDatos(iso){
   const x=D.dias.find(d=>d.fecha===iso);if(x)return x;
@@ -603,7 +609,7 @@ function pintarCli(){
 }
 function abrirForm(c,hora){
   F={id:c?c.id:'',cli:c&&c.id_clienta?{id:c.id_clienta,apodo:c.nombre,menor:c.menor}:null,dur:c?c.duracion:(D.duracion||30),estado:c?c.estado:'Confirmada'};
-  $('fTit').textContent=c?'Cambiar cita de '+c.nombre:'Nueva cita · '+D.artista.alias;
+  $('fTit').textContent=c?'Cambiar cita de '+c.nombre+deAgenda():'Nueva cita · '+D.artista.alias;
   $('fErr').hidden=true;$('cliQ').value='';$('cliRes').innerHTML='';
   $('fDia').value=c?c.fecha:sel;$('fHoraOtra').value='';
   $('fNombre').value=c?c.nombre:'';$('fQue').value=c?c.servicio:'';
@@ -646,7 +652,7 @@ $('form').addEventListener('submit',async e=>{
   try{
     const r=await api('consent_cit_guardar',{id:F.id,cita,desde:D.dias.some(x=>x.fecha===cita.fecha)?D.desde:cita.fecha,artista:D.artista.id},'Guardando la cita…');
     D=r;sel=cita.fecha;$('hForm').hidden=true;vista='dia';pintar();
-    okMsg((r.sin_cambios?'Sin cambios.':(F.id?'Cita cambiada ✓ ':'Cita agendada ✓ ')+largo(cita.fecha)+' a las '+ver(hora))+(r.choca&&r.choca.length?' · Ojo: '+r.choca.join(' · ')+'.':''));scrollTo(0,0);
+    okMsg((r.sin_cambios?'Sin cambios.':(F.id?'Cita cambiada ✓ ':'Cita agendada ✓ ')+largo(cita.fecha)+' a las '+ver(hora)+deAgenda())+(r.choca&&r.choca.length?' · Ojo: '+r.choca.join(' · ')+'.':''));scrollTo(0,0);
   }catch(x){err(x.message);}
 });
 
@@ -726,7 +732,7 @@ $('cLista').onclick=()=>{const t=listaDia();$('tLibres').textContent=t;copiar(t)
 $('ant').onclick=()=>vista==='mes'?cargarMes(otroMes(M?M.desde:hoyISO(),-1)):cargar(mas(D.desde,-7),'Cargando…');
 $('sig').onclick=()=>vista==='mes'?cargarMes(otroMes(M?M.desde:hoyISO(),1)):cargar(mas(D.desde,7),'Cargando…');
 $('hoyB').onclick=()=>{if(vista==='mes')return cargarMes(hoyISO());sel=hoyISO();cargar(hoyISO(),'Cargando…');};
-$('art').onchange=()=>{artista=$('art').value;if(vista==='mes'){D=null;cargarMes(M?M.desde:hoyISO());}else{M=null;cargar(D.desde,'Cargando…');}};
+$('art').onchange=()=>{artista=$('art').value;okMsg('');if(vista==='mes'){D=null;cargarMes(M?M.desde:hoyISO());}else{M=null;cargar(D.desde,'Cargando…');}};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('hForm').hidden)$('hForm').hidden=true;else if(!$('hVer').hidden)cerrarVer();}});
 if(window.YP_SESION)cargar(hoyISO());else document.addEventListener('yp-sesion',()=>cargar(hoyISO()),{once:true});
 </script>
