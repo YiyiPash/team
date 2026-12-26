@@ -270,7 +270,7 @@ a.where{text-decoration:none;color:var(--accent);font-weight:600}
     </div>
 
     <div class="fsec" id="secServicio"><h2><span class="n">3</span>Servicio y zonas</h2>
-      <div class="seg" id="segServicio"><button class="chip" type="button" data-v="Perforación" aria-pressed="true">💎 Perforación</button><button class="chip" type="button" data-v="Tatuaje" aria-pressed="false">🖋️ Tatuaje</button></div>
+      <div class="seg" id="segServicio"><button class="chip" type="button" data-v="Perforación" aria-pressed="true">Perforación</button><button class="chip" type="button" data-v="Tatuaje" aria-pressed="false">Tatuaje</button></div>
       <p class="hint" id="perfHint" style="margin:0">Elige cada zona y su lado. La pieza se elige después, en la nota.</p>
       <div id="bloqueTat" hidden><div id="tats" style="display:flex;flex-direction:column;gap:10px;margin-bottom:10px"></div>
         <button class="btn sec small" type="button" id="btnOtroTat">+ Otro tatuaje</button></div>
@@ -320,7 +320,7 @@ a.where{text-decoration:none;color:var(--accent);font-weight:600}
         <p class="dice">"Estos son tus datos, ¿los confirmas?"</p>
         <dl class="summary" id="resumen"></dl>
         <div class="acepta" id="aceptas"></div>
-        <div class="pasobtns"><button class="btn sec small" type="button" id="btnCorregir">Corregir</button><button class="btn sec small" type="button" id="btnZonas">✏️ Zonas y quién perfora</button></div>
+        <div class="pasobtns"><button class="btn sec small" type="button" id="btnCorregir">Corregir</button><button class="btn sec small" type="button" id="btnZonas">Zonas y quién perfora</button></div>
       </div>
       <div class="paso"><h3><span class="n">2</span>El material que se usa</h3>
         <p class="dice">"Aquí viene el material, nuevo, cerrado y estéril."</p>
@@ -807,13 +807,13 @@ $('segServicio').querySelectorAll('.chip').forEach(b=>b.onclick=()=>ponerServici
 const chipT=(i,k,v,cur)=>`<button class="chip" type="button" data-ti="${i}" data-tk="${k}" data-tv="${esc(v)}" aria-pressed="${cur===v}">${esc(v)}</button>`;
 function renderTats(){
   $('tats').innerHTML=S.tats.map((t,i)=>`<div class="perfo" id="tat${i}">
-    <div class="perfo-h"><b>🖋️ Tatuaje ${S.tats.length>1?i+1:''}</b>${S.tats.length>1?`<button class="x" type="button" data-tdel="${i}">Quitar</button>`:''}</div>
+    <div class="perfo-h"><b>Tatuaje ${S.tats.length>1?i+1:''}</b>${S.tats.length>1?`<button class="x" type="button" data-tdel="${i}">Quitar</button>`:''}</div>
     <label class="f">Zona del cuerpo<input type="text" data-t="${i}" data-k="zona" value="${esc(t.zona)}" placeholder="Ej. Antebrazo izquierdo"></label>
     <div class="row"><label class="f">Dimensiones<input type="text" data-t="${i}" data-k="dimensiones" value="${esc(t.dimensiones)}" placeholder="Ej. 5 x 3 cm"></label>
       <label class="f">Tamaño (para la nota)<select data-t="${i}" data-k="sku"><option value="">Elegir…</option>${CFG.tamanos.map(x=>`<option value="${esc(x.sku)}"${t.sku===x.sku?' selected':''}>${esc(x.nombre)}</option>`).join('')}</select></label></div>
     <span class="lbl">Color</span><div class="chips">${TAT_COLOR.map(c=>chipT(i,'color',c,t.color)).join('')}</div>
     <span class="lbl">Prueba de alergia</span><div class="chips">${TAT_PRUEBA.map(c=>chipT(i,'prueba',c,t.prueba)).join('')}</div>
-    ${t.prueba==='Positiva'?`<div class="positiva">⚠️ La prueba salió <b>positiva</b>: no se puede realizar el tatuaje.${S.persona?`<br><button class="btn sec small" type="button" data-tanota="${i}" style="margin-top:6px">Anotar en su expediente</button>`:''}</div>`:''}
+    ${t.prueba==='Positiva'?`<div class="positiva">La prueba salió <b>positiva</b>: no se puede realizar el tatuaje.${S.persona?`<br><button class="btn sec small" type="button" data-tanota="${i}" style="margin-top:6px">Anotar en su expediente</button>`:''}</div>`:''}
     <div class="row"><div><span class="lbl">¿Nuevo o retoque?</span><div class="chips">${['Nuevo','Retoque'].map(c=>chipT(i,'tipo',c,t.tipo)).join('')}</div></div>
       <label class="f">¿Quién tatúa?<select data-t="${i}" data-k="tatuadora">${CFG.perforadoras.map(x=>`<option${t.tatuadora===x.alias?' selected':''}>${esc(x.alias)}</option>`).join('')}</select></label></div>
   </div>`).join('');
@@ -973,11 +973,11 @@ seg('segManual','manual');
 function renderPink(){
   const p=S.persona;
   if(p&&p.pink){
-    $('pinkCard').innerHTML=`<h2>Pink Club 💗</h2><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span>Ya es Pink: <b>${esc(p.id)}</b></span><span class="pill ${p.pink.estado==='Activa'?'ok':'warn'}">${esc(p.pink.estado)}</span></div><p class="hint" style="margin:0">Lo que compre hoy suma puntos.</p>`;
+    $('pinkCard').innerHTML=`<h2>Pink Club</h2><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span>Ya es Pink: <b>${esc(p.id)}</b></span><span class="pill ${p.pink.estado==='Activa'?'ok':'warn'}">${esc(p.pink.estado)}</span></div><p class="hint" style="margin:0">Lo que compre hoy suma puntos.</p>`;
     return;
   }
   const e=edad($('fn').value);
-  $('pinkCard').innerHTML=`<h2>¿Quiere unirse al Pink Club? 💗</h2>
+  $('pinkCard').innerHTML=`<h2>¿Quiere unirse al Pink Club?</h2>
     <p class="hint" style="margin:0">Es gratis. Al juntar sus primeros $999 en compras entra al club y desde ahí gana 1 punto por cada $20 para cambiar por joyería.${e!==null&&e<12?' Como es menor de 12, sus compras suman en la cuenta de su tutor.':''}</p>
     <div class="seg" id="segPink"><button class="chip" type="button" data-v="si" aria-pressed="${S.pink==='si'}">Sí</button><button class="chip" type="button" data-v="no" aria-pressed="${S.pink==='no'}">No</button></div>
     <div id="pinkExtra"></div>`;
@@ -1325,8 +1325,8 @@ async function cargarPorFirmar(){
     const d=await api('consent_por_firmar');S.porFirmar=d.consentimientos||[];
     const hoy=new Date(),iso=hoy.getFullYear()+'-'+String(hoy.getMonth()+1).padStart(2,'0')+'-'+String(hoy.getDate()).padStart(2,'0');
     el.innerHTML=S.porFirmar.length?S.porFirmar.map((c,i)=>`<div class="perfo">
-      <div class="perfo-h"><b>${esc(c.apodo||c.nombre)}</b>${c.salud?'<span class="pill warn">⚠️ Revisar salud en Fichas</span>':''}</div>
-      <span class="pf-z">${esc(c.servicio==='Tatuaje'?'🖋️ ':'')}${esc(c.zonas.join(' · ')||'Sin zonas')}</span>
+      <div class="perfo-h"><b>${esc(c.apodo||c.nombre)}</b>${c.salud?'<span class="pill warn">Revisar salud en Fichas</span>':''}</div>
+      <span class="pf-z">${esc(c.zonas.join(' · ')||'Sin zonas')}</span>
       <span class="hint" style="margin:0">${esc([(c.fecha===iso?'Hoy':c.fecha.split('-').reverse().join('/'))+(c.hora?' '+c.hora:''),c.lugar,c.atendio?'atendió '+c.atendio:''].filter(Boolean).join(' · '))}</span>
       <div class="pf-acc"><button class="btn" type="button" data-pf="${i}">Firmar</button><button class="btn sec" type="button" data-nf="${i}">Se fue sin firmar</button></div>
     </div>`).join(''):`<p class="hint" style="margin:0">Nadie espera firma en los últimos ${d.dias||7} días.</p>`;
