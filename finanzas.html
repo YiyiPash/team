@@ -200,7 +200,7 @@ function textoPeriodo(p,a,b){
 }
 
 // ── Estado en memoria (nada en la liga) ──
-let P='hoy',D=null,forma='',turno=0;
+let P='hoy',D=null,forma='',turno=0,BAJADO=0;
 async function cargar(){
   const [a,b]=periodo(P),mio=++turno;
   error('eGeneral','');error('eFiltro','');
@@ -210,7 +210,7 @@ async function cargar(){
   try{
     const d=await api('consent_fin_resumen',{desde:a,hasta:b,lugar:$('lugar').value,elaboro:$('elaboro').value});
     if(mio!==turno)return;
-    D=d;$('estado').textContent='';opciones(d.opciones);pintar();
+    D=d;BAJADO=Date.now();$('estado').textContent='';opciones(d.opciones);pintar();
   }catch(x){if(mio!==turno)return;$('estado').textContent='';error('eGeneral',x.message);}
 }
 function opciones(o){
@@ -288,7 +288,11 @@ $('porForma').onclick=e=>{
   const b=e.target.closest('[data-f]');if(!b||!D)return;
   forma=b.dataset.f;$('porForma').querySelectorAll('[data-f]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));pintarMovs();
 };
-if(window.YP_SESION)cargar();else document.addEventListener('yp-sesion',cargar,{once:true});
+// Al regresar a la app vuelve a sumar las notas (si pasó más de 1 minuto), para no quedarse con datos viejos (29/12/2026)
+function alVolver(){if(!document.hidden&&window.YP_SESION&&Date.now()-BAJADO>60000)cargar();}
+document.addEventListener('visibilitychange',alVolver);window.addEventListener('pageshow',e=>{if(e.persisted)alVolver();});
+document.addEventListener('yp-sesion',alVolver);
+if(window.YP_SESION)cargar();
 </script>
 </body>
 </html>

@@ -328,10 +328,11 @@ const MEDIDAS={
 let D=null,NOTAS=[],FV=[],FG=[],AP=[],COLOR={},PRIMERA='',HOY=iso(new Date()),LOCAL='';
 const SEL={};DIMS.forEach(d=>SEL[d.k]=new Set());
 const guardado=(()=>{try{return JSON.parse(leer('yp_tablero')||'{}')||{};}catch(e){return {};}})();
-let PP=guardado.pp||'mes',MES=guardado.mes||'',DESDE='',HASTA='',GRAN=guardado.gran||'auto',MED=MEDIDAS[guardado.med]?guardado.med:'ventas',SEP=guardado.sep??'lugar';
+let PP='mes',MES='',DESDE='',HASTA='',GRAN=guardado.gran||'auto',MED=MEDIDAS[guardado.med]?guardado.med:'ventas',SEP=guardado.sep??'lugar';
 if(!MEDIDAS[MED].sep.includes(SEP))SEP=MEDIDAS[MED].sep[1]||'';
 let BUCKET=null,PZ_TODAS=false;
-function guardar(){try{localStorage.setItem('yp_tablero',JSON.stringify({pp:PP,mes:MES,gran:GRAN,med:MED,sep:SEP,desde:PP==='rango'?DESDE:'',hasta:PP==='rango'?HASTA:''}));}catch(e){}}
+// Solo recuerda cómo se ve la gráfica. Las fechas NO: siempre abre en "Este mes" hasta hoy (Luis, 29/12/2026)
+function guardar(){try{localStorage.setItem('yp_tablero',JSON.stringify({gran:GRAN,med:MED,sep:SEP}));}catch(e){}}
 
 // ── Preparar los datos una vez ──
 function preparar(d){
@@ -746,17 +747,26 @@ function opcionesMes(){
   if(PP==='elegido'&&ms.includes(MES))s.value=MES;else if(PP==='elegido')PP='mes';
 }
 
+let BAJADO=0,BAJANDO=false;
 async function iniciar(){
+  if(BAJANDO)return;BAJANDO=true;
+  const antes=D?HOY:'';
   try{
     const d=await api('consent_fin_datos');
-    preparar(d);opcionesMes();
-    if(PP==='rango'){$('pDesde').value=guardado.desde||'';$('pHasta').value=guardado.hasta||'';$('pvRango').hidden=false;}
-    marcarAtajo();
+    preparar(d);
+    if(antes&&antes!==HOY){PP='mes';MES='';$('pDesde').value=$('pHasta').value='';$('pvRango').hidden=true;}   // se quedó abierta de otro día: vuelve a "Este mes"
+    opcionesMes();marcarAtajo();
+    BAJADO=Date.now();BUCKET=null;error('eGeneral','');
     $('estado').hidden=true;$('vDatos').hidden=false;
     pintar();
-  }catch(x){$('estado').hidden=true;error('eGeneral',x.message);}
+  }catch(x){$('estado').hidden=true;error('eGeneral',D?'No se pudo actualizar; ves los datos de las '+new Date(BAJADO).toLocaleString('es-MX',{hour:'2-digit',minute:'2-digit',day:'numeric',month:'short'})+'. '+x.message:x.message);}
+  BAJANDO=false;
 }
-if(window.YP_SESION)iniciar();else document.addEventListener('yp-sesion',iniciar,{once:true});
+// Al regresar a la app baja otra vez las notas y los gastos (si pasó más de 1 minuto y no está eligiendo un filtro)
+function alVolver(){if(!document.hidden&&window.YP_SESION&&$('capa').hidden&&Date.now()-BAJADO>60000)iniciar();}
+document.addEventListener('visibilitychange',alVolver);window.addEventListener('pageshow',e=>{if(e.persisted)alVolver();});
+document.addEventListener('yp-sesion',alVolver);
+if(window.YP_SESION)iniciar();
 </script>
 </body>
 </html>
