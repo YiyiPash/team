@@ -164,6 +164,9 @@
     .email-add-input:focus{border-color:var(--p);}
     .email-add-btn{width:34px;height:34px;flex-shrink:0;border-radius:8px;border:1.5px solid var(--pb);background:var(--pl);color:var(--p);font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s;font-family:"Plus Jakarta Sans",system-ui,sans-serif;}
     .email-add-btn:hover{border-color:var(--p);}
+    .correo-ficha{display:flex!important;align-items:flex-start;gap:9px;margin-top:9px;padding:10px 11px;border:1px solid var(--pb);border-radius:10px;font-size:12.5px!important;font-weight:500!important;line-height:1.4;color:var(--tx)!important;text-transform:none!important;letter-spacing:0!important;cursor:pointer;}
+    .correo-ficha input{width:20px;height:20px;margin:0;flex-shrink:0;accent-color:var(--p);}
+    .correo-ficha b{overflow-wrap:anywhere;}.correo-ficha small{display:block;margin-top:3px;font-size:11.5px;color:var(--mu);}
     /* ── TOGGLE MISMOS ── */
     .mismo-toggle{display:inline-flex;align-items:center;gap:6px;cursor:pointer;user-select:none;}
     .toggle-track{width:30px;height:17px;border-radius:9px;background:var(--pb);position:relative;transition:background .15s;flex-shrink:0;}
@@ -341,10 +344,11 @@
       <label>Nota digital — correos <span id="correo-req" style="font-weight:400;color:var(--mu);text-transform:none;letter-spacing:0;font-size:10px;">(requerido)</span></label>
       <div class="chips-wrap" id="chips-nota"></div>
 <div class="email-add-row">
-  <input type="email" class="email-add-input" id="input-email-nota" placeholder="correo@ejemplo.com" autocomplete="email">
+  <input type="email" class="email-add-input" id="input-email-nota" placeholder="correo@ejemplo.com" autocomplete="off" autocapitalize="off" spellcheck="false" data-sin-duda>
   <button class="email-add-btn" onclick="addEmailNota()">+</button>
 </div>
 <button class="btn-preset" onclick="addEmailPreset('nota')">＋ yiyi.pash@gmail.com</button>
+<div id="correo-extra"></div>
     </div>
     <!-- Correos manual -->
     <div class="field">
@@ -359,7 +363,7 @@
       <div id="manual-emails-extra" style="display:none;">
         <div class="chips-wrap" id="chips-manual"></div>
         <div class="email-add-row">
-  <input type="email" class="email-add-input" id="input-email-manual" placeholder="correo@ejemplo.com" autocomplete="email">
+  <input type="email" class="email-add-input" id="input-email-manual" placeholder="correo@ejemplo.com" autocomplete="off" autocapitalize="off" spellcheck="false" data-sin-duda>
   <button class="email-add-btn" onclick="addEmailManual()">+</button>
 </div>
 <button class="btn-preset" onclick="addEmailPreset('manual')">＋ yiyi.pash@gmail.com</button>
@@ -616,8 +620,10 @@ async function init(){
   document.addEventListener('click',e=>{if(!e.target.closest('.search-wrap'))closeSearch();});
   // Enter en inputs de email
   const inEN=document.getElementById('input-email-nota');
+  if(inEN)inEN.addEventListener('yp-correo',addEmailNota);   // botones @gmail.com… (sesion.js)
   if(inEN)inEN.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addEmailNota();}});
   const inEM=document.getElementById('input-email-manual');
+  if(inEM)inEM.addEventListener('yp-correo',addEmailManual);
   if(inEM)inEM.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addEmailManual();}});
   // Pink Club: buscador de clientas (va al servidor, con pausa para no saturar)
   const pk=document.getElementById('pk-search');
@@ -973,7 +979,7 @@ function onZonaTexto(id,v){const it=getTab().items.find(i=>i.id===id);if(it){it.
 
 // ── PRENOTA: la misma nota, guardada a medias ───────────────────────
 // La artista la deja lista y recepción la cobra desde Por cobrar. No cuenta como venta hasta registrarse.
-const PRENOTA_CAMPOS=['form','items','pink','emails_nota','emails_manual','manual_mismo','elaboro','consent','publico','pagos','abono','entrega_despues','anticipo_activo','anticipo_monto','anticipo_info','pedido','cita','pagosActivos','pagosMontos'];   // los dos últimos: prenotas de antes del 21/12
+const PRENOTA_CAMPOS=['form','items','pink','emails_nota','emails_manual','manual_mismo','guardar_correo','correos_ok','elaboro','consent','publico','pagos','abono','entrega_despues','anticipo_activo','anticipo_monto','anticipo_info','pedido','cita','pagosActivos','pagosMontos'];   // los dos últimos: prenotas de antes del 21/12
 async function guardarPrenota(){
   saveCurrentForm();
   const tab=getTab();
@@ -1316,7 +1322,39 @@ function renderEmailChips(){
   const cm=document.getElementById('chips-manual');
   if(cm)cm.innerHTML=tab.emails_manual.map((e,i)=>
     `<span class="chip">${esc(e)}<span class="chip-x" onclick="removeEmailManual(${i})">×</span></span>`).join('');
-  renderManualToggle();
+  renderManualToggle();renderCorreoExtra();
+}
+// ── Correo a la ficha y correos mal escritos (Luis, 26/12) ───────────
+// Si la ficha de quien paga no tiene correo, se ofrece guardarle el de la nota. En menores va sin marcar: a veces es el de su mamá.
+const CORREO_ESTUDIO='yiyi.pash@gmail.com';
+function correoParaFicha(tab){
+  const p=tab.pink.personas.find(x=>x.id===tab.pink.paga);
+  if(!p||(p.email||'').trim())return null;
+  const email=tab.emails_nota.find(e=>e.toLowerCase()!==CORREO_ESTUDIO&&!correoRaro(tab,e));if(!email)return null;
+  const g=tab.guardar_correo,menor=p.tipo!=='Titular';
+  return{p,email,menor,si:g&&g.id===p.id?g.si:!menor};
+}
+function correoRaro(tab,e){return (tab.correos_ok||[]).includes(e)||!window.YP||!YP.correoDuda?'':YP.correoDuda(e);}
+function correosRaros(tab){return [...new Set(tab.emails_nota.concat(tab.manual_mismo?[]:tab.emails_manual))].filter(e=>correoRaro(tab,e));}
+function renderCorreoExtra(){
+  const tab=getTab(),el=document.getElementById('correo-extra');if(!tab||!el)return;
+  const c=correoParaFicha(tab);
+  el.innerHTML=correosRaros(tab).map(e=>`<div class="yp-duda" role="status"><span><b>${esc(e)}</b> parece mal escrito. ¿Quisiste decir <b>${esc(correoRaro(tab,e))}</b>?</span>
+      <button type="button" data-ce="${esc(e)}" data-si="1">Sí, corregir</button><button type="button" data-ce="${esc(e)}">No, así está bien</button></div>`).join('')
+    +(c?`<label class="correo-ficha"><input type="checkbox" id="correo-ficha"${c.si?' checked':''}><span>Guardar <b>${esc(c.email)}</b> en la ficha de ${esc(c.p.apodo||c.p.nombre)}, para no volver a pedirlo${c.menor?'<small>Es menor de edad: márcalo solo si el correo es suyo, no de su mamá o papá.</small>':''}</span></label>`:'');
+  const k=document.getElementById('correo-ficha');if(k)k.onchange=()=>{tab.guardar_correo={id:c.p.id,si:k.checked};};
+  el.querySelectorAll('[data-ce]').forEach(b=>b.onclick=()=>{
+    const e=b.dataset.ce,bien=correoRaro(tab,e);
+    if(b.dataset.si)['emails_nota','emails_manual'].forEach(l=>{tab[l]=[...new Set(tab[l].map(x=>x===e?bien:x))];});
+    else tab.correos_ok=(tab.correos_ok||[]).concat(e);
+    renderEmailChips();
+  });
+}
+// Al registrar la nota: el correo queda en su ficha (el servidor vuelve a revisar que esté vacía y que no sea de otra persona)
+function guardarCorreoFicha(tab,nota){
+  const c=correoParaFicha(tab);if(!c||!c.si)return;
+  pinkApi('consent_correo_ficha',{id:c.p.id,email:c.email,no_nota:nota}).then(r=>{if(r.guardado)c.p.email=c.email;else toast('⚠️ La nota quedó, pero el correo no se guardó en su ficha: '+r.motivo);})
+    .catch(e=>toast('⚠️ La nota quedó, pero el correo no se guardó en su ficha ('+e.message+')'));
 }
 
 // ── PAGOS ───────────────────────────────────────────────────────────
@@ -1431,6 +1469,7 @@ async function enviarNota(){
   const avisoSinId=tab.items.some(esServicio)&&!tab.pink.paga&&!tab.items.some(i=>i.id_receptora);
   if(!tab.publico&&!tab.emails_nota.length) return toast('⚠️ Agrega al menos un correo para la nota');
 if(!tab.publico&&!tab.manual_mismo&&!tab.emails_manual.length) return toast('⚠️ Agrega al menos un correo para el manual');
+  if(correosRaros(tab).length){document.getElementById('correo-extra').scrollIntoView({block:'center'});return toast('⚠️ Revisa el correo: parece mal escrito');}
   const errPink=pinkValidarAntesDeEnviar(tab);
   if(errPink)return toast('⚠️ '+errPink);
   const ptsCanje=pinkPuntosUsados(tab);
@@ -1484,7 +1523,7 @@ async function confirmarEnvio(){
   try{
     const res=await fetch(AS_URL,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(payload),redirect:'follow'});
     const json=await res.json();
-    if(json.ok){tab.registrada=true;tab.prenota='';ligarVisitasNota(tab,json.data.nota);ligarPedidoNota(tab,json.data.nota);ligarCitaNota(tab,json.data.nota);mostrarExito(json.data.nota,tab.emails_nota,payload);guardarAvanceNota();}
+    if(json.ok){tab.registrada=true;tab.prenota='';ligarVisitasNota(tab,json.data.nota);ligarPedidoNota(tab,json.data.nota);ligarCitaNota(tab,json.data.nota);guardarCorreoFicha(tab,json.data.nota);mostrarExito(json.data.nota,tab.emails_nota,payload);guardarAvanceNota();}
     else throw new Error(json.error||'Error del servidor');
   }catch(e){toast('❌ Error: '+e.message);}
   finally{btn.disabled=false;btn.textContent='Registrar Nota ✨';}

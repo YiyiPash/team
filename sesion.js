@@ -590,6 +590,60 @@
     }).catch(function (x) { if (caja.firstChild === a) a.textContent = /acceso/i.test(x.message) ? 'WhatsApp: tu perfil no tiene acceso' : 'No se pudo cargar el WhatsApp'; });
   }
 
-  window.YP = { sesion: leerSesion, cambiar: function () { cerrar(''); }, puede: function (m) { return puede(leerSesion(), m); }, avance: avance, fotos: fotosDe, fotosLimpiar: fotosLimpiar, whatsapp: whatsapp };
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { arrancar(); buscarFotos(); }); else { arrancar(); buscarFotos(); }
+  // ── Correos (Luis, 26/12): botones @gmail.com, @outlook.com… debajo de cada campo de correo, y aviso si parece mal escrito (gmail.xom).
+  // Se ponen solos en todo <input type="email">. Al tocar uno, el campo avisa con el evento 'yp-correo' (la nota lo usa para agregarlo).
+  var DOMINIOS = ['gmail.com', 'hotmail.com', 'outlook.com', 'icloud.com', 'yahoo.com', 'live.com'];
+  var DOM_BIEN = DOMINIOS.concat(['yahoo.com.mx', 'live.com.mx', 'hotmail.es', 'outlook.es', 'yahoo.es', 'ymail.com', 'msn.com', 'me.com', 'mac.com', 'aol.com', 'proton.me', 'protonmail.com', 'prodigy.net.mx']);
+  function distancia(a, b) {
+    var f = [], i, j; for (j = 0; j <= b.length; j++) f[j] = j;
+    for (i = 1; i <= a.length; i++) { var ant = f[0]; f[0] = i; for (j = 1; j <= b.length; j++) { var t = f[j]; f[j] = Math.min(f[j] + 1, f[j - 1] + 1, ant + (a[i - 1] === b[j - 1] ? 0 : 1)); ant = t; } }
+    return f[b.length];
+  }
+  // Regresa el correo como probablemente era, o '' si se ve bien
+  function correoDuda(correo) {
+    var m = /^([^\s@]+)@([^\s@]+)$/.exec(String(correo || '').trim()); if (!m) return '';
+    var d = m[2].toLowerCase(), mejor = '', min = 3;
+    if (DOM_BIEN.indexOf(d) >= 0) return '';
+    if (/^gmail(\.|$)/.test(d)) return m[1] + '@gmail.com';
+    DOM_BIEN.forEach(function (x) { if (x.length < 8) return; var k = distancia(d, x); if (k < min) { min = k; mejor = x; } });
+    return mejor ? m[1] + '@' + mejor : '';
+  }
+  function mejorarCorreo(inp) {
+    if (inp._ypCorreo) return; inp._ypCorreo = true;
+    if (!document.getElementById('yp-dom-css')) {
+      var st = document.createElement('style'); st.id = 'yp-dom-css';
+      st.textContent = '.yp-dom{display:flex;flex-wrap:wrap;gap:6px 5px;margin-top:6px}.yp-dom button{width:auto;margin:0;min-height:36px;padding:6px 8px;border:1px solid rgba(120,110,130,.35);border-radius:999px;background:transparent;color:inherit;font-family:inherit;font-size:12px;font-weight:600;line-height:1.2;cursor:pointer;box-shadow:none}'
+        + '.yp-duda{display:flex;flex-wrap:wrap;align-items:center;gap:8px;width:100%;margin-top:6px;padding:9px 11px;border-radius:10px;background:#fff4d6;color:#5b4100;font-size:12.5px;font-weight:500;line-height:1.35;text-transform:none;letter-spacing:0}.yp-duda[hidden]{display:none}.yp-duda b{overflow-wrap:anywhere}.yp-duda button{width:auto;margin:0;min-height:36px;padding:6px 12px;border:1px solid #c79a2b;border-radius:999px;background:#fff;color:#5b4100;font-family:inherit;font-size:12.5px;font-weight:600;cursor:pointer;box-shadow:none}';
+      document.head.appendChild(st);
+    }
+    var caja = document.createElement('div'), duda = document.createElement('div'), bien = '';
+    caja.className = 'yp-dom'; duda.className = 'yp-duda'; duda.hidden = true; duda.setAttribute('role', 'status');
+    caja.innerHTML = DOMINIOS.map(function (d) { return '<button type="button" data-d="' + d + '">@' + d + '</button>'; }).join('');
+    var donde = inp.closest('.email-add-row') || inp;
+    donde.insertAdjacentElement('afterend', caja); caja.insertAdjacentElement('afterend', duda);
+    var avisa = function (n) { inp.dispatchEvent(new Event(n, { bubbles: true })); };
+    var revisar = function () {
+      var s = inp.hasAttribute('data-sin-duda') || inp.value.trim() === bien ? '' : correoDuda(inp.value);
+      duda.hidden = !s; duda.innerHTML = '';
+      if (!s) return;
+      var t = document.createElement('span'), b1 = document.createElement('button'), b2 = document.createElement('button'), n = document.createElement('b');
+      t.textContent = '¿Quisiste decir '; n.textContent = s; t.appendChild(n); t.appendChild(document.createTextNode('?'));
+      b1.type = b2.type = 'button'; b1.textContent = 'Sí, corregir'; b2.textContent = 'No, así está bien';
+      b1.onclick = function () { inp.value = s; avisa('input'); avisa('change'); };
+      b2.onclick = function () { bien = inp.value.trim(); duda.hidden = true; };
+      [t, b1, b2].forEach(function (x) { duda.appendChild(x); });
+    };
+    caja.addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return; e.preventDefault();
+      var antes = inp.value.trim().split('@')[0].replace(/\s+/g, '');
+      if (!antes) { inp.focus(); duda.hidden = false; duda.textContent = 'Escribe primero lo que va antes de la @ y luego toca el botón.'; return; }
+      inp.value = antes + '@' + b.getAttribute('data-d'); avisa('input'); avisa('change'); avisa('yp-correo');
+    });
+    inp.addEventListener('change', revisar);
+    inp.addEventListener('input', function () { if (!duda.hidden) revisar(); });
+  }
+  function buscarCorreos() { [].slice.call(document.querySelectorAll('input[type=email]')).forEach(mejorarCorreo); }
+
+  window.YP = { correoDuda: correoDuda, sesion: leerSesion, cambiar: function () { cerrar(''); }, puede: function (m) { return puede(leerSesion(), m); }, avance: avance, fotos: fotosDe, fotosLimpiar: fotosLimpiar, whatsapp: whatsapp };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { arrancar(); buscarFotos(); buscarCorreos(); }); else { arrancar(); buscarFotos(); buscarCorreos(); }
 })();
